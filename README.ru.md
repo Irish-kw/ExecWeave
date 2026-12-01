@@ -1,42 +1,5 @@
 # ExecWeave
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="Демонстрация live dashboard ExecWeave" width="100%">
-</p>
-
-## Установка
-
-```bash
-python -m pip install -U execweave
-```
-
-## Быстрый старт
-
-Выберите одну команду. `--` отделяет параметры ExecWeave от запускаемой команды.
-
-```bash
-execweave live --open -- claude
-execweave live --open -- codex
-execweave live --open -- agy
-execweave live --open -- cursor
-execweave live --open -- opencode
-execweave live --open -- ollama serve
-execweave record --open -- codex
-execweave top -- codex
-```
-
-ExecWeave — это local-first проект наблюдаемости для AI-агентов и инструментов разработки с ИИ. Он объединяет семантику, предоставляемую Provider, с runtime-evidence на уровне операционной системы и отображает их в одном интерактивном Execution Graph, не смешивая разные уровни доказательности.
-
-**В многоагентных сценариях с несколькими ролями ExecWeave автоматически отмечает зафиксированные передачи, для которых событие отправки есть, а соответствующее событие получения не наблюдалось. Он указывает отправителя и получателя и записывает `message_receive_not_observed` в `graph.json`. Это пробел в наблюдении, а не доказательство сбоя доставки.**
-
-Первые пять строк запускают Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor и OpenCode. `ollama serve` запускает локальный сервер Ollama. Запросы можно отправлять из другого терминала.
-
-| Режим | Когда и где смотреть |
-| --- | --- |
-| `live` | Следите за выполнением в браузере. `--open` автоматически открывает панель наблюдения. |
-| `record` | Записывайте данные во время выполнения и после завершения откройте сохранённый `viewer.html`. `--open` открывает его после выхода из команды. |
-| `top` | Следите за выполнением в отдельном окне терминала. Исходный терминал остаётся доступен для работы с Codex. `--open` также открывает браузер. |
-
 <!-- i18n-nav:start -->
 <p align="center">
   <a href="README.md">English</a> |
@@ -56,6 +19,43 @@ ExecWeave — это local-first проект наблюдаемости для 
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
 </p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="Демонстрация live dashboard ExecWeave" width="100%">
+</p>
+
+## Установка
+
+```bash
+python -m pip install -U execweave
+```
+
+**В многоагентных сценариях с несколькими ролями ExecWeave автоматически отмечает зафиксированные передачи, для которых событие отправки есть, а соответствующее событие получения не наблюдалось. Он указывает отправителя и получателя и записывает `message_receive_not_observed` в `graph.json`. Это пробел в наблюдении, а не доказательство сбоя доставки.**
+
+## Быстрый старт
+
+Выберите одну команду. `--` отделяет параметры ExecWeave от запускаемой команды.
+
+```bash
+execweave live --open -- claude
+execweave live --open -- codex
+execweave live --open -- agy
+execweave live --open -- cursor
+execweave live --open -- opencode
+execweave live --open -- ollama serve
+execweave record --open -- codex
+execweave top -- codex
+```
+
+ExecWeave — это local-first проект наблюдаемости для AI-агентов и инструментов разработки с ИИ. Он объединяет семантику, предоставляемую Provider, с runtime-evidence на уровне операционной системы и отображает их в одном интерактивном Execution Graph, не смешивая разные уровни доказательности.
+
+Первые пять строк запускают Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor и OpenCode. `ollama serve` запускает локальный сервер Ollama. Запросы можно отправлять из другого терминала.
+
+| Режим | Когда и где смотреть |
+| --- | --- |
+| `live` | Следите за выполнением в браузере. `--open` автоматически открывает панель наблюдения. |
+| `record` | Записывайте данные во время выполнения и после завершения откройте сохранённый `viewer.html`. `--open` открывает его после выхода из команды. |
+| `top` | Следите за выполнением в отдельном окне терминала. Исходный терминал остаётся доступен для работы с Codex. `--open` также открывает браузер. |
 
 Для встроенной демонстрации не нужны провайдеры или хуки. После запуска откройте `observation-negative/viewer.html`.
 

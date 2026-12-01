@@ -1,42 +1,5 @@
 # ExecWeave
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="Démonstration du dashboard ExecWeave" width="100%">
-</p>
-
-## Installation
-
-```bash
-python -m pip install -U execweave
-```
-
-## Démarrage rapide
-
-Choisissez une seule ligne. `--` sépare les options d’ExecWeave de la commande à lancer.
-
-```bash
-execweave live --open -- claude
-execweave live --open -- codex
-execweave live --open -- agy
-execweave live --open -- cursor
-execweave live --open -- opencode
-execweave live --open -- ollama serve
-execweave record --open -- codex
-execweave top -- codex
-```
-
-ExecWeave est un projet d’observabilité local-first pour les agents IA et les outils de développement assistés par IA. Il combine la sémantique fournie par les providers avec les preuves d’exécution observées au niveau du système d’exploitation, puis les présente dans un Execution Graph interactif sans confondre les différents niveaux de preuve.
-
-**Dans les flux d’agents à plusieurs rôles, ExecWeave signale automatiquement les transmissions enregistrées dont l’événement d’envoi n’a pas d’événement de réception correspondant observé. Il identifie l’émetteur et le destinataire et consigne `message_receive_not_observed` dans `graph.json`. Il s’agit d’une lacune d’observation, non d’une preuve d’échec de livraison.**
-
-Les cinq premières lignes lancent Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor et OpenCode. `ollama serve` lance un serveur Ollama local auquel vous pouvez envoyer des requêtes depuis un autre terminal.
-
-| Mode | Où et quand suivre l’exécution |
-| --- | --- |
-| `live` | Suivez le tableau de bord dans le navigateur pendant l’exécution. `--open` ouvre automatiquement le navigateur. |
-| `record` | Collectez les données pendant l’exécution et consultez le fichier `viewer.html` à la fin. `--open` ouvre le fichier après la fin de la commande. |
-| `top` | Suivez l’exécution dans une autre fenêtre de terminal. Le terminal d’origine reste disponible pour interagir avec Codex. `--open` ouvre aussi le navigateur. |
-
 <!-- i18n-nav:start -->
 <p align="center">
   <a href="README.md">English</a> |
@@ -56,6 +19,43 @@ Les cinq premières lignes lancent Claude Code, OpenAI Codex, Google Antigravity
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
 </p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="Démonstration du dashboard ExecWeave" width="100%">
+</p>
+
+## Installation
+
+```bash
+python -m pip install -U execweave
+```
+
+**Dans les flux d’agents à plusieurs rôles, ExecWeave signale automatiquement les transmissions enregistrées dont l’événement d’envoi n’a pas d’événement de réception correspondant observé. Il identifie l’émetteur et le destinataire et consigne `message_receive_not_observed` dans `graph.json`. Il s’agit d’une lacune d’observation, non d’une preuve d’échec de livraison.**
+
+## Démarrage rapide
+
+Choisissez une seule ligne. `--` sépare les options d’ExecWeave de la commande à lancer.
+
+```bash
+execweave live --open -- claude
+execweave live --open -- codex
+execweave live --open -- agy
+execweave live --open -- cursor
+execweave live --open -- opencode
+execweave live --open -- ollama serve
+execweave record --open -- codex
+execweave top -- codex
+```
+
+ExecWeave est un projet d’observabilité local-first pour les agents IA et les outils de développement assistés par IA. Il combine la sémantique fournie par les providers avec les preuves d’exécution observées au niveau du système d’exploitation, puis les présente dans un Execution Graph interactif sans confondre les différents niveaux de preuve.
+
+Les cinq premières lignes lancent Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor et OpenCode. `ollama serve` lance un serveur Ollama local auquel vous pouvez envoyer des requêtes depuis un autre terminal.
+
+| Mode | Où et quand suivre l’exécution |
+| --- | --- |
+| `live` | Suivez le tableau de bord dans le navigateur pendant l’exécution. `--open` ouvre automatiquement le navigateur. |
+| `record` | Collectez les données pendant l’exécution et consultez le fichier `viewer.html` à la fin. `--open` ouvre le fichier après la fin de la commande. |
+| `top` | Suivez l’exécution dans une autre fenêtre de terminal. Le terminal d’origine reste disponible pour interagir avec Codex. `--open` ouvre aussi le navigateur. |
 
 La démo intégrée ne nécessite ni provider ni hook. Ouvrez `observation-negative/viewer.html` à la fin.
 

@@ -1,42 +1,5 @@
 # ExecWeave
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="ExecWeave 即時 Dashboard 示範" width="100%">
-</p>
-
-## 安裝
-
-```bash
-python -m pip install -U execweave
-```
-
-## 快速開始
-
-選一行執行即可。`--` 左邊是 ExecWeave 的選項，右邊是它要啟動的指令。
-
-```bash
-execweave live --open -- claude
-execweave live --open -- codex
-execweave live --open -- agy
-execweave live --open -- cursor
-execweave live --open -- opencode
-execweave live --open -- ollama serve
-execweave record --open -- codex
-execweave top -- codex
-```
-
-ExecWeave 是一個 local-first 的 AI Agent 與 AI 開發工具可觀測性專案。它把 Provider 層的語意資訊與作業系統層的執行證據整合到同一個互動式 Execution Graph 中，同時保留不同證據層級之間的界線。
-
-**在多角色 Agent 工作流程中，ExecWeave 會自動標示已記錄發送事件、卻未觀察到對應接收事件的交接，指出發送者與接收角色，並將 `message_receive_not_observed` 寫入 `graph.json`。這代表觀測缺口，不等於證明訊息傳送失敗。**
-
-前五行分別啟動 Claude Code、OpenAI Codex、Google Antigravity（`agy`）、Cursor 和 OpenCode。`ollama serve` 會啟動本機 Ollama 伺服器，再從另一個終端機送出請求。
-
-| 模式 | 何時、在哪裡看 |
-| --- | --- |
-| `live` | 執行中在瀏覽器看即時 Dashboard。加 `--open` 會自動開啟瀏覽器。 |
-| `record` | 執行中收集，結束後看存下來的 `viewer.html`。加 `--open` 會在指令結束後自動開啟。 |
-| `top` | 執行中在另一個終端機視窗看即時狀態，原本的終端機仍可和 Codex 互動。加 `--open` 也會開啟瀏覽器。 |
-
 <!-- i18n-nav:start -->
 <p align="center">
   <a href="README.md">English</a> |
@@ -56,6 +19,43 @@ ExecWeave 是一個 local-first 的 AI Agent 與 AI 開發工具可觀測性專�
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
 </p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="ExecWeave 即時 Dashboard 示範" width="100%">
+</p>
+
+## 安裝
+
+```bash
+python -m pip install -U execweave
+```
+
+**在多角色 Agent 工作流程中，ExecWeave 會自動標示已記錄發送事件、卻未觀察到對應接收事件的交接，指出發送者與接收角色，並將 `message_receive_not_observed` 寫入 `graph.json`。這代表觀測缺口，不等於證明訊息傳送失敗。**
+
+## 快速開始
+
+選一行執行即可。`--` 左邊是 ExecWeave 的選項，右邊是它要啟動的指令。
+
+```bash
+execweave live --open -- claude
+execweave live --open -- codex
+execweave live --open -- agy
+execweave live --open -- cursor
+execweave live --open -- opencode
+execweave live --open -- ollama serve
+execweave record --open -- codex
+execweave top -- codex
+```
+
+ExecWeave 是一個 local-first 的 AI Agent 與 AI 開發工具可觀測性專案。它把 Provider 層的語意資訊與作業系統層的執行證據整合到同一個互動式 Execution Graph 中，同時保留不同證據層級之間的界線。
+
+前五行分別啟動 Claude Code、OpenAI Codex、Google Antigravity（`agy`）、Cursor 和 OpenCode。`ollama serve` 會啟動本機 Ollama 伺服器，再從另一個終端機送出請求。
+
+| 模式 | 何時、在哪裡看 |
+| --- | --- |
+| `live` | 執行中在瀏覽器看即時 Dashboard。加 `--open` 會自動開啟瀏覽器。 |
+| `record` | 執行中收集，結束後看存下來的 `viewer.html`。加 `--open` 會在指令結束後自動開啟。 |
+| `top` | 執行中在另一個終端機視窗看即時狀態，原本的終端機仍可和 Codex 互動。加 `--open` 也會開啟瀏覽器。 |
 
 也可以先跑內建範例，無須安裝 Provider 或 hook。跑完後開啟 `observation-negative/viewer.html`。
 

@@ -1,42 +1,5 @@
 # ExecWeave
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="ExecWeave live dashboard demo" width="100%">
-</p>
-
-## Install
-
-```bash
-python -m pip install -U execweave
-```
-
-## Quick start
-
-Choose one example. `--` separates ExecWeave options from the command it launches.
-
-```bash
-execweave live --open -- claude
-execweave live --open -- codex
-execweave live --open -- agy
-execweave live --open -- cursor
-execweave live --open -- opencode
-execweave live --open -- ollama serve
-execweave record --open -- codex
-execweave top -- codex
-```
-
-ExecWeave is a local-first observability project for AI agents and AI-assisted development tools. It combines provider-level semantics with operating-system runtime evidence and presents them as one interactive execution graph.
-
-**In multi-role agent workflows, ExecWeave automatically flags recorded handoffs where a send event has no matching observed receive event, identifies the sender and recipient, and records `message_receive_not_observed` in `graph.json`. This is an observation gap, not proof of failed delivery.**
-
-The first five commands launch Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor, and OpenCode. `ollama serve` starts a local Ollama server. Send requests from a second terminal.
-
-| Mode | Where and when to look |
-| --- | --- |
-| `live` | Watch the live Dashboard in a browser during the run. `--open` opens the browser automatically. |
-| `record` | Collect during the run and review the saved `viewer.html` afterward. `--open` opens it when the command exits. |
-| `top` | Watch live activity in a separate terminal window. The original terminal stays interactive for Codex. Add `--open` to also open the browser. |
-
 <!-- i18n-nav:start -->
 <p align="center">
   <strong>English</strong> |
@@ -56,6 +19,43 @@ The first five commands launch Claude Code, OpenAI Codex, Google Antigravity (`a
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
 </p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="ExecWeave live dashboard demo" width="100%">
+</p>
+
+## Install
+
+```bash
+python -m pip install -U execweave
+```
+
+**In multi-role agent workflows, ExecWeave automatically flags recorded handoffs where a send event has no matching observed receive event, identifies the sender and recipient, and records `message_receive_not_observed` in `graph.json`. This is an observation gap, not proof of failed delivery.**
+
+## Quick start
+
+Choose one example. `--` separates ExecWeave options from the command it launches.
+
+```bash
+execweave live --open -- claude
+execweave live --open -- codex
+execweave live --open -- agy
+execweave live --open -- cursor
+execweave live --open -- opencode
+execweave live --open -- ollama serve
+execweave record --open -- codex
+execweave top -- codex
+```
+
+ExecWeave is a local-first observability project for AI agents and AI-assisted development tools. It combines provider-level semantics with operating-system runtime evidence and presents them as one interactive execution graph.
+
+The first five commands launch Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor, and OpenCode. `ollama serve` starts a local Ollama server. Send requests from a second terminal.
+
+| Mode | Where and when to look |
+| --- | --- |
+| `live` | Watch the live Dashboard in a browser during the run. `--open` opens the browser automatically. |
+| `record` | Collect during the run and review the saved `viewer.html` afterward. `--open` opens it when the command exits. |
+| `top` | Watch live activity in a separate terminal window. The original terminal stays interactive for Codex. Add `--open` to also open the browser. |
 
 Try the built-in demo without installing a provider or a hook. Open `observation-negative/viewer.html` when it finishes.
 
