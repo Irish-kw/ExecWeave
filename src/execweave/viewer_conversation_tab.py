@@ -371,13 +371,16 @@ function renderCards(container, rows, showEvidence) {
   return items;
 }
 function measureBodies(items) {
-  requestAnimationFrame(() => {
-    for (const item of items) {
-      const body = item.querySelector(':scope > .transcript-body'), more = item.querySelector(':scope > .transcript-more');
-      if (!body || !more || !item.isConnected) continue;
-      more.hidden = !item.classList.contains('is-open') && body.scrollHeight <= body.clientHeight + 2;
-    }
-  });
+  // Resolve overflow when the rows become visible. Read all sizes before
+  // toggling any controls so each row uses the same layout.
+  const updates = [];
+  for (const item of items) {
+    const body = item.querySelector(':scope > .transcript-body'), more = item.querySelector(':scope > .transcript-more');
+    if (!body || !more || !body.clientHeight) continue;
+    const hidden = !item.classList.contains('is-open') && body.scrollHeight <= body.clientHeight + 2;
+    if (more.hidden !== hidden) updates.push([more, hidden]);
+  }
+  for (const [more, hidden] of updates) more.hidden = hidden;
 }
 
 function showHooks() {
