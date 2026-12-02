@@ -40,6 +40,7 @@ jobs:
         env:
           BASELINE_REF: "${{ github.event.pull_request.base.sha || inputs.baseline_ref }}"
           HEAD_REF: "${{ github.head_ref }}"
+          PR_NUMBER: "${{ github.event.pull_request.number }}"
         run: |
           args=(--baseline-ref "$BASELINE_REF")
           release_metadata_changed=""
@@ -56,5 +57,26 @@ jobs:
           if [[ "$HEAD_REF" == lane-backend ]] && git diff --name-only "$BASELINE_REF...HEAD" \
               | grep -qx 'tests/test_content_integrity_portability.py'; then
             args+=(--allow-test-change "tests/test_content_integrity_portability.py=os.fstat was patched process-wide until fixture teardown and pytest 9.2 output capture calls it; the patch now ends inside the test body and all assertions are unchanged")
+          fi
+          # PR 4 moves existing controls and expands the pairing test matrix. Limit
+          # the exceptions to the exact test revisions from the reviewed redesign.
+          if [[ "$PR_NUMBER" == 4 && "$HEAD_REF" == dashboard/redesign-live-pairing ]]; then
+            reviewed=0d0b5e6f2652a111887e3fa0c9e52a75869c1cf3
+            while IFS= read -r path; do
+              case "$path" in
+                tests/test_live_auth.py)
+                  reason="All live and top launch paths now pair before provider dispatch, including manual-browser and noninteractive cases" ;;
+                tests/test_dashboard_tabs.py|tests/test_inspector_content_priority.py|tests/test_release_requirements.py|tests/test_workflow_content_health_share.py)
+                  reason="The graph owns its controls and selection panel; the redesigned tabs, graph layout and Run overview are tested in their new locations" ;;
+                tests/test_controlled_checks_viewer.py|tests/test_delivery_native_browser.py|tests/test_delivery_status_browser.py|tests/test_invocation_runtime_navigation.py|tests/test_redacted_archive_native.py|tests/test_redacted_archive_viewer.py|tests/test_release_routes.py|tests/test_run_assessment.py|tests/test_run_guide.py|tests/test_task_validation_viewer.py)
+                  reason="Run-wide assessment, checks and guidance are opened in Run overview; graph selections stay on Execution graph" ;;
+                tests/test_content_read_outcomes.py|tests/test_content_reader_modal_boundary.py|tests/test_edge_label_clearance_e2e.py|tests/test_framework_terminal_response.py|tests/test_gif_export_atomic_e2e.py|tests/test_history_view_state.py|tests/test_investigation_workspace.py|tests/test_message_handoff_navigation.py|tests/test_observed_history.py|tests/test_projection_bridge_browser_e2e.py|tests/test_runtime_content_boundary.py|tests/test_runtime_evidence_browser.py)
+                  reason="Use directly accessible graph controls and evidence instead of the former Advanced subtab navigation" ;;
+                *) continue ;;
+              esac
+              if git diff --quiet "$reviewed" HEAD -- "$path"; then
+                args+=(--allow-test-change "$path=$reason")
+              fi
+            done < <(git diff --name-only --diff-filter=M "$BASELINE_REF...HEAD" -- tests)
           fi
           python scripts/check_release_stage_integrity.py "${args[@]}"

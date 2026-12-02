@@ -37,6 +37,12 @@ html,body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 /* Header: one control height, one type size. */
 #app>header{gap:8px}
+/* Export feedback must not wrap the header and resize the graph being exported. */
+#finished-actions{position:relative}
+#gif-notice{position:absolute;top:100%;right:0;z-index:1;pointer-events:none;
+  width:max-content;max-width:min(230px,80vw);padding:3px 7px;border-radius:var(--ew-radius);
+  background:var(--panel);color:var(--muted);font-size:11px}
+#gif-notice:empty{display:none}
 /* The theme switch sits in the header's own flow on desktop widths, so no
    header control can ever slide underneath it. */
 @media(min-width:761px){

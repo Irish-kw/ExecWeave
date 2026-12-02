@@ -4,7 +4,6 @@ GIF_SCRIPT = r"""
 const gifSvg=document.getElementById('svg');
 const gifNotice=document.createElement('span');
 gifNotice.id='gif-notice';gifNotice.setAttribute('role','status');
-gifNotice.style.cssText='font-size:11px;color:var(--muted);max-width:230px';
 finishedActions.appendChild(gifNotice);
 const gifScope="Graph viewport only. Exports a node-by-node topology replay using this Dashboard's real node positions, labels, edge paths, folding, theme, and camera.";
 gifButton.title=gifScope;
@@ -243,7 +242,7 @@ async function downloadGif(){
   if(replaying){gifNotice.textContent='Wait for replay to finish before exporting.';return;}
   const protective=document.getElementById('protective');
   if(protective&&!protective.hidden){gifNotice.textContent='GIF unavailable: graph rendering is paused.';return;}
-  const original=gifButton.textContent,replayWasDisabled=replayButton.disabled;
+  const replayWasDisabled=replayButton.disabled;
   gifExporting=true;gifButton.disabled=true;replayButton.disabled=true;
   try{
     const graph=core.getDisplayGraph?.()||core.getGraph?.()||{};
@@ -260,7 +259,7 @@ async function downloadGif(){
       const step=steps[i];
       if(step.nodeId)visibleNodes.add(step.nodeId);
       if(step.edgeId)visibleEdges.add(step.edgeId);
-      gifButton.textContent=`Encoding ${i+1}/${steps.length}`;await sleep(0);
+      gifNotice.textContent=`Encoding ${i+1}/${steps.length}`;await sleep(0);
       const frame=gifReplaySnapshot(base,visibleNodes,visibleEdges);
       const raster=await rasterGifFrame(frame,base.width,base.height);
       const frameParts=gifFrameParts(raster,base.width,base.height,i===steps.length-1?GIF_FINAL_HOLD_MS:stepDelay);
@@ -272,7 +271,7 @@ async function downloadGif(){
     setTimeout(()=>URL.revokeObjectURL(url),1000);
     gifNotice.textContent=`Saved node-by-node replay (${steps.length} topology steps).`;
   }catch(error){gifNotice.textContent=`GIF export failed: ${error.message}`;}
-  finally{gifExporting=false;gifButton.disabled=false;replayButton.disabled=replayWasDisabled;gifButton.textContent=original;}
+  finally{gifExporting=false;gifButton.disabled=false;replayButton.disabled=replayWasDisabled;}
 }
 if(typeof window!=='undefined')window.__execweaveGifTopologySteps=gifTopologySteps;
 """
