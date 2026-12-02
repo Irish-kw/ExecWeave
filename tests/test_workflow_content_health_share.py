@@ -18,6 +18,7 @@ pytestmark = pytest.mark.viewer_e2e
 def show(page, data=None, index=None):
     data = graph() if data is None else data
     page.set_content(render_static_dashboard_html(data, investigation_index=index))
+    page.get_by_role("tab", name="Advanced", exact=True).click()
     return data
 
 
@@ -106,11 +107,16 @@ def test_protected_snapshot_cannot_be_redrawn_by_switching_views(browser_page):
     data = {'session_id': 'compact', 'live_payload_compact': True,
             'node_count': 100000, 'edge_count': 200000, 'nodes': [], 'edges': []}
     show(browser_page, data)
+    browser_page.get_by_role("tab", name="Execution graph", exact=True).click()
     assert browser_page.locator('#protective').is_visible()
+    browser_page.get_by_role("tab", name="Advanced", exact=True).click()
     assert browser_page.get_by_role('combobox', name='Graph view', exact=True).is_disabled()
     assert browser_page.evaluate("window.__execweaveWorkflow.setMode('all')") is False
+    browser_page.get_by_role("tab", name="Execution graph", exact=True).click()
     assert browser_page.locator('#protective').is_visible()
     assert browser_page.locator('#nodes .node').count() == 0
+    browser_page.get_by_role("tab", name="Advanced", exact=True).click()
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Share structure', exact=True).click()
     browser_page.get_by_role('button', name='Prepare structural preview', exact=True).click()
     assert 'protection is active' in browser_page.locator('#execweave-share-status').inner_text()
@@ -137,6 +143,7 @@ def test_content_health_denominators_are_record_phases_not_recall(tmp_path, brow
     assert groups['tool-request']['counts']['registered'] == 1
     assert groups['message-sent']['total'] == groups['message-received']['total'] == 2
     assert groups['message-received']['counts']['phase_unobserved'] == 1
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Content health', exact=True).click()
     assert 'not total provider activity' in browser_page.locator('#execweave-health-dialog').inner_text()
     assert 'bytes not' not in browser_page.locator('#execweave-health-summary').inner_text()  # Table is metadata-only.
@@ -191,6 +198,7 @@ def test_health_rows_open_exact_record_and_escape_preserves_selection(tmp_path, 
     show(browser_page, data, index)
     selected = next(n['id'] for n in data['nodes'] if n['type'] == 'agent')
     browser_page.evaluate('id=>window.__execweaveCore.selectNode(id)', selected)
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Content health', exact=True).click()
     browser_page.get_by_label('Content health category').select_option('tool-request')
     browser_page.get_by_role('button', name='Inspect indexed record', exact=True).click()
@@ -204,6 +212,7 @@ def test_health_snapshot_is_pinned_until_refresh(tmp_path, browser_page):
     data, *_ = scenario(tmp_path)
     index = build_investigation_index(data, tmp_path)
     show(browser_page, data, index)
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Content health', exact=True).click()
     before = browser_page.locator('#execweave-health-table').inner_text()
     changed = {**index, 'calls': []}
@@ -265,6 +274,7 @@ def test_structure_conflicting_id_is_not_reassigned(browser_page):
 
 def test_structure_requires_explicit_preparation_and_confirmation(browser_page):
     show(browser_page)
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Share structure', exact=True).click()
     for name in ['Save structural JSON', 'Save structural HTML', 'Save derived checksums']:
         assert browser_page.get_by_role('button', name=name, exact=True).is_disabled()
@@ -276,6 +286,7 @@ def test_structure_requires_explicit_preparation_and_confirmation(browser_page):
 def test_structure_without_native_crypto_refuses_export(browser_page):
     show(browser_page)
     browser_page.evaluate("Object.defineProperty(globalThis,'crypto',{configurable:true,value:{}})")
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Share structure', exact=True).click()
     browser_page.get_by_role('button', name='Prepare structural preview', exact=True).click()
     assert 'unavailable' in browser_page.locator('#execweave-share-status').inner_text()
@@ -286,6 +297,7 @@ def test_structure_cancel_during_digest_can_reopen_and_retry(browser_page):
     show(browser_page)
     # Deliberately deferred digest double: tests UI race only, not SHA correctness.
     browser_page.evaluate("""()=>{window.resolveDigest=null;Object.defineProperty(globalThis,'crypto',{configurable:true,value:{subtle:{digest:()=>new Promise(r=>window.resolveDigest=r)}}})}""")
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Share structure', exact=True).click()
     browser_page.get_by_role('button', name='Prepare structural preview', exact=True).click()
     browser_page.get_by_role('button', name='Close structural sharing', exact=True).click()
@@ -296,6 +308,7 @@ def test_structure_cancel_during_digest_can_reopen_and_retry(browser_page):
 
 def test_changed_run_clears_health_and_share_dialogs(browser_page):
     show(browser_page)
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Share structure', exact=True).click()
     browser_page.evaluate("()=>{window.__execweaveCore.getGraph().session_id='another';window.__execweaveDashboard.onPayload({})}")
     assert not browser_page.locator('#execweave-share-dialog').is_visible()
@@ -334,6 +347,8 @@ def test_native_structure_downloads_match_derived_checksums(tmp_path, browser_pa
     try:
         page = browser_page
         page.goto(f'http://127.0.0.1:{server.server_address[1]}/viewer.html')
+        page.get_by_role('tab', name='Advanced', exact=True).click()
+        page.get_by_role('tab', name='Run evidence', exact=True).click()
         page.get_by_role('button', name='Share structure', exact=True).click()
         page.get_by_role('button', name='Prepare structural preview', exact=True).click()
         page.wait_for_function("document.querySelector('#execweave-share-status').textContent.startsWith('Prepared ')")
@@ -362,9 +377,12 @@ def test_native_structure_downloads_match_derived_checksums(tmp_path, browser_pa
 def test_workflow_toolbar_does_not_consume_the_canvas(browser_page, width, height):
     browser_page.set_viewport_size({"width": width, "height": height})
     show(browser_page)
+    assert browser_page.locator('#execweave-workflow-controls').is_visible()
+    browser_page.get_by_role('tab', name='Execution graph', exact=True).click()
+    assert not browser_page.locator('#execweave-workflow-controls').is_visible()
     boxes = browser_page.evaluate("""()=>{
         const panel=document.getElementById('graph-panel').getBoundingClientRect();
-        const bar=document.getElementById('execweave-workflow-controls').getBoundingClientRect();
+        const bar=document.querySelector('#graph-panel .panel-bar').getBoundingClientRect();
         const canvas=document.getElementById('wrap').getBoundingClientRect();
         return {panel:panel.height, toolbar:bar.height, canvas:canvas.height,
             canvasTop:canvas.top, toolbarBottom:bar.bottom};
@@ -394,6 +412,7 @@ def test_cancelled_health_refresh_cannot_replace_a_reopened_snapshot(tmp_path, b
         window.__execweaveStaticMode=false;
         window.__execweaveDashboard.agentPanel.refresh=()=>new Promise(resolve=>window.finishHealth=resolve);
     }""")
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Content health', exact=True).click()
     browser_page.get_by_role('button', name='Refresh content health', exact=True).click()
     browser_page.get_by_role('button', name='Close content health', exact=True).click()
@@ -414,6 +433,7 @@ def test_cancelled_investigation_refresh_does_not_replace_reopened_records(tmp_p
         window.__execweaveStaticMode=false;
         window.__execweaveDashboard.agentPanel.refresh=()=>new Promise(resolve=>window.finishIndex=resolve);
     }""")
+    browser_page.get_by_role('tab', name='Run evidence', exact=True).click()
     browser_page.get_by_role('button', name='Explore run', exact=True).click()
     browser_page.get_by_role('button', name='Refresh index', exact=True).click()
     browser_page.get_by_role('button', name='Close exploration', exact=True).click()
@@ -438,7 +458,9 @@ def test_workflow_keeps_retained_rails_or_accepts_strict_improvement(browser_pag
     assert _CORE_SEAM in html
     # Expose the real delta handler, as the unchanged geometry assertions do.
     browser_page.set_content(html.replace(_CORE_SEAM, _CORE_TEST_SEAM, 1))
+    browser_page.get_by_role('tab', name='Advanced', exact=True).click()
     browser_page.get_by_role('combobox', name='Graph view', exact=True).select_option('workflow')
+    browser_page.get_by_role('tab', name='Execution graph', exact=True).click()
     assert browser_page.evaluate("window.__execweaveWorkflow.status().mode") == 'workflow'
     browser_page.evaluate("()=>{for(const p of window.__execweaveCore.getPositions().values())p.y+=123;window.__execweaveLayout.paint()}")
     before = browser_page.evaluate(READ_SVG)

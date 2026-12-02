@@ -12,6 +12,8 @@ from .conversation_records import (
     write_conversation_records,
 )
 from .dashboard_shell import render_static_dashboard_html
+from .viewer_claude_turns import claude_viewer_entries
+from .viewer_opencode_turns import opencode_viewer_entries
 from .private_io import private_artifact_path, write_private_text
 from .viewer_flow_layout import flow_layout_graph
 from .viewer_external_endpoints import (
@@ -432,6 +434,12 @@ def _conversation_entries(
     return entries if isinstance(entries, list) else []
 
 
+def dashboard_conversation_entries(graph, root, entries):
+    if root is None:
+        return entries
+    return opencode_viewer_entries(graph, root, claude_viewer_entries(root, entries))
+
+
 def _render_unified_dashboard(
     graph: dict[str, Any],
     entries: list[dict[str, Any]],
@@ -455,7 +463,8 @@ def render_graph_html(graph: dict[str, Any]) -> str:
         except (OSError, RuntimeError, ValueError):
             pass
     entries = payload.get("entries")
-    return _render_unified_dashboard(graph, entries if isinstance(entries, list) else [],
+    entries = dashboard_conversation_entries(graph, root, entries if isinstance(entries, list) else [])
+    return _render_unified_dashboard(graph, entries,
                                      payload.get("investigation"))
 
 
@@ -474,7 +483,8 @@ def write_graph_html(
     write_conversation_records(graph, output.parent, payload=payload)
     write_private_text(
         output,
-        _render_unified_dashboard(graph, payload["entries"], payload.get("investigation")),
+        _render_unified_dashboard(graph, dashboard_conversation_entries(graph, output.parent, payload["entries"]),
+                                  payload.get("investigation")),
     )
     if open_browser:
         import webbrowser

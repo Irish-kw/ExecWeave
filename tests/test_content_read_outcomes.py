@@ -150,6 +150,8 @@ def test_eviction_and_unavailable_index_remain_partial(browser_page):
 
 def load_actual_reader(page, graph, index, ref):
     page.set_content(render_static_dashboard_html(graph, investigation_index=index))
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Selection evidence", exact=True).click()
     page.evaluate(
         'r=>window.__execweaveContentBrowser.attach(document.getElementById("details"),[r],"captured")',
         ref,
@@ -185,6 +187,7 @@ def test_real_failed_read_and_changed_folder_update_the_ledger(tmp_path, browser
     )
     assert read_outcomes(browser_page)["records"][0]["state"] == "size_mismatch"
     browser_page.keyboard.press("Escape")
+    browser_page.get_by_role("tab", name="Run evidence", exact=True).click()
     browser_page.get_by_role("button", name="Content health", exact=True).click()
     summary = browser_page.locator("#execweave-health-verified-reads").inner_text()
     assert "0/1 indexed files hash-verified" in summary and "1 latest read failures" in summary
@@ -244,6 +247,8 @@ def test_native_file_reader_supplies_actual_verification_counts(
     )
     page = browser_page
     page.goto(document.as_uri())
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Selection evidence", exact=True).click()
     page.evaluate(
         'r=>window.__execweaveContentBrowser.attach(document.getElementById("details"),[r],"captured")',
         ref,
@@ -256,6 +261,7 @@ def test_native_file_reader_supplies_actual_verification_counts(
     outcomes = read_outcomes(page)
     assert len(outcomes["records"]) == 1 and outcomes["records"][0]["state"] == state
     page.keyboard.press("Escape")
+    page.get_by_role("tab", name="Run evidence", exact=True).click()
     page.get_by_role("button", name="Content health", exact=True).click()
     report = page.evaluate(
         "([i,l])=>window.__execweaveContentHealth.verifiedReads(i,l)", [index, outcomes]

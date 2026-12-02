@@ -66,7 +66,15 @@ function aggregate(matches){
   let base=matches[0],baseCount=-1;
   for(const entry of matches){const count=Array.isArray(entry?.conversation_preview?.messages)?entry.conversation_preview.messages.length:0;if(count>=baseCount){base=entry;baseCount=count}}
   const seen=new Set(),ordered=[];let index=0;
-  for(const entry of matches){for(const message of(entry?.conversation_preview?.messages||[])){if(!message||typeof message!=='object')continue;const key=messageKey(message);if(seen.has(key))continue;seen.add(key);ordered.push(messageOrder(message,index++))}}
+  for(const entry of matches){
+    const messages=entry?.dashboard_chat_messages??entry?.conversation_preview?.messages;
+    for(const message of(Array.isArray(messages)?messages:[])){
+      if(!message||typeof message!=='object')continue;
+      const key=messageKey(message);
+      if(seen.has(key))continue;
+      seen.add(key);ordered.push(messageOrder(message,index++));
+    }
+  }
   ordered.sort((a,b)=>{if(a.stamp&&b.stamp&&a.stamp!==b.stamp)return a.stamp.localeCompare(b.stamp);if(a.ordinal!==b.ordinal)return a.ordinal-b.ordinal;return a.index-b.index});
   const preview=base?.conversation_preview&&typeof base.conversation_preview==='object'?base.conversation_preview:{};
   return{...base,conversation_preview:{...preview,messages:ordered.map(item=>item.message)}};

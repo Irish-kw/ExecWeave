@@ -197,9 +197,9 @@ function execweaveCreateHistoryBrowser(getGraph,getEntries){
     }
     saveView();
   }
-  function open(node){
+  function open(node,{followSelection=true}={}){
     if(node?.type!=='agent'||!str(node.id))return;
-    checkRun();saveView();ensure();active={id:node.id,type:'agent',name:node.name,attributes:{viewer_agent_member_ids:[...list(node.attributes?.viewer_agent_member_ids)]}};
+    checkRun();saveView();ensure();active={id:node.id,type:'agent',name:node.name,followSelection,attributes:{viewer_agent_member_ids:[...list(node.attributes?.viewer_agent_member_ids)]}};
     viewKey=persistenceKey(active);
     const key=viewKey||JSON.stringify([runScope,node.id]);
     if(!states.has(key))states.set(key,restoreView(viewKey));
@@ -209,7 +209,7 @@ function execweaveCreateHistoryBrowser(getGraph,getEntries){
     if(!dialog.open)dialog.showModal();
   }
   function changed(){if(checkRun()&&active&&dialog?.open&&!equal(published,snapshot(active)))updates.textContent='Updated history is available. The current page and expanded records are pinned until Refresh history is selected.'}
-  function nodeChanged(node){checkRun();if(active&&active.id!==node?.id)clear()}
+  function nodeChanged(node){checkRun();if(active?.followSelection&&active.id!==node?.id)clear()}
   function buttonFor(node){
     const box=make('section');box.className='execweave-history-entry';
     const count=recordsFor(node).records.reduce((n,e)=>n+list(e.conversation_preview.messages).length,0);

@@ -17,6 +17,9 @@ pytestmark = pytest.mark.viewer_e2e
 
 def show(page, graph, index=None):
     page.set_content(render_static_dashboard_html(graph, investigation_index=index))
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Run evidence", exact=True).click()
+    page.get_by_text("Start with roles", exact=True).click()
 
 
 def test_full_large_protective_snapshot_keeps_role_inventory_usable(browser_page):
@@ -39,6 +42,9 @@ def test_full_large_protective_snapshot_keeps_role_inventory_usable(browser_page
         graph,
     )
     assert browser_page.locator("#protective").is_visible()
+    browser_page.get_by_role("tab", name="Advanced", exact=True).click()
+    browser_page.get_by_role("tab", name="Run evidence", exact=True).click()
+    browser_page.get_by_text("Start with roles", exact=True).click()
     search = browser_page.get_by_label("Find role in run guide")
     assert search.is_enabled()
     assert browser_page.locator("#execweave-run-guide-roles button").count() == 6

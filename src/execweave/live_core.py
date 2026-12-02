@@ -4,6 +4,7 @@ import hmac
 import json
 import os
 import secrets
+import subprocess
 import sys
 import threading
 import time
@@ -20,6 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 from .backends import create_collector
+from .dashboard_codex_launch import dashboard_provider_command
 from .conversation_records import write_conversation_records
 from .finalization import record_finalization
 from .delivery_status import summarize_finalization
@@ -92,16 +94,37 @@ _PAIRING_HTML = """<!doctype html>
 class _PairingGate:
     def __init__(self, code: str) -> None:
         self._code = code
-        self._used = False
+        self._paired = threading.Event()
         self._lock = threading.Lock()
 
     def consume(self, candidate: str) -> bool:
         with self._lock:
-            if self._used or not candidate or not hmac.compare_digest(candidate, self._code):
+            if self._paired.is_set() or not candidate or not hmac.compare_digest(candidate, self._code):
                 return False
-            self._used = True
             self._code = ""
+            self._paired.set()
             return True
+
+    def wait_for_pairing(self) -> None:
+        # A timed wait lets Ctrl+C interrupt startup on Windows.
+        while not self._paired.wait(timeout=0.2):
+            pass
+
+
+def _open_pairing_browser(url: str) -> None:
+    # A foreground browser must not take over the terminal or block startup.
+    try:
+        browser = subprocess.Popen(
+            [sys.executable, "-m", "webbrowser", "-t", url],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=os.name != "nt",
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+    except OSError:
+        return  # The user can open the announced URL.
+    threading.Thread(target=browser.wait, name="execweave-browser-launcher", daemon=True).start()
 
 
 _AUTHENTICATED_LIVE_HTML = _inject_live_auth(_LIVE_HTML)
@@ -800,6 +823,7 @@ def run_live(
     collect_network: bool = True,
     port: int = 0,
     open_browser: bool = True,
+    wait_for_browser_pairing: bool = False,
     linger_seconds: float = 2.0,
     content_capture: str = "full",
     announce: Callable[[str], None] | None = None,
@@ -862,14 +886,6 @@ def run_live(
     server_thread.start()
     host, selected_port = server.server_address[:2]
     live_url = f"http://{host}:{selected_port}/"
-    if announce is not None:
-        announce(live_url)
-    if announce_pairing_code is not None:
-        announce_pairing_code(pairing_code)
-    if announce_api_token is not None:
-        announce_api_token(live_token)
-    if open_browser:
-        webbrowser.open(live_url)
 
     return_code = 1
     environment_updates = {
@@ -881,12 +897,29 @@ def run_live(
     previous_environment = {
         key: os.environ.get(key) for key in environment_updates
     }
-    os.environ.update(environment_updates)
     collection_error: Exception | None = None
     export_complete = False
     try:
         try:
-            return_code = collector.run(command)
+            if announce is not None:
+                announce(live_url)
+            if announce_pairing_code is not None:
+                announce_pairing_code(pairing_code)
+            if announce_api_token is not None:
+                announce_api_token(live_token)
+            if open_browser:
+                if wait_for_browser_pairing:
+                    _open_pairing_browser(live_url)
+                    pairing_gate.wait_for_pairing()
+                else:
+                    webbrowser.open(live_url)
+        except KeyboardInterrupt as exc:
+            record_finalization(run_dir, state="failed", error=exc)
+            raise
+
+        os.environ.update(environment_updates)
+        try:
+            return_code = collector.run(dashboard_provider_command(command))
         except Exception as exc:
             # The collector can have written a valid terminal stream before
             # raising. Export it rather than leaving only raw evidence behind.

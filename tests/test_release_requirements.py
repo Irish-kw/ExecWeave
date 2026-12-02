@@ -179,30 +179,27 @@ def test_release_handoff_and_workflow_controls_keep_first_view_position(
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.set_content(render_static_dashboard_html(graph))
             workflow = page.locator("#execweave-workflow-controls")
-            workflow.wait_for(state="visible")
             toolbar = page.locator("#graph-panel > .panel-bar").bounding_box()
-            workflow_box = workflow.bounding_box()
             graph_wrap = page.locator("#wrap").bounding_box()
-            assert toolbar and workflow_box and graph_wrap
-            # Regression: this row must never be auto-placed below #wrap.
-            assert workflow_box["y"] >= toolbar["y"] + toolbar["height"] - 1
-            assert workflow_box["y"] + workflow_box["height"] <= graph_wrap["y"] + 1
-            assert workflow_box["y"] < 200
+            assert toolbar and graph_wrap
+            assert not workflow.is_visible()
+            assert abs(graph_wrap["y"] - toolbar["y"] - toolbar["height"]) <= 2
+            page.get_by_role("tab", name="Advanced", exact=True).click()
+            assert workflow.is_visible()
+            page.get_by_role("tab", name="Run evidence", exact=True).click()
             alert = page.locator("#execweave-handoff-alerts .execweave-handoff-alert")
             if missing_receipt:
                 alert.wait_for(state="visible")
-                alert_box = alert.bounding_box()
-                assert alert_box
-                assert alert_box["y"] >= toolbar["y"] + toolbar["height"] - 1
-                assert alert_box["y"] + alert_box["height"] <= workflow_box["y"] + 1
-                assert alert_box["y"] < 200
                 assert "Engineer → Reviewer — receive not observed" in alert.inner_text()
                 alert.click()
-                assert "Reviewer" in page.locator("#details").inner_text()
+                assert page.get_by_role("tab", name="Execution graph", exact=True).get_attribute("aria-selected") == "true"
+                assert page.locator(".node.selected").get_attribute("data-id") == reviewer
                 assert page.locator('.node[data-warning="receive-not-observed"]').count() == 1
                 assert page.locator(".edge.handoff-unconfirmed").count() == 1
                 # Switch modes and redraw the SVG without new telemetry; the
                 # banner and graph warnings must remain synchronized.
+                page.get_by_role("tab", name="Advanced", exact=True).click()
+                page.get_by_role("tab", name="Filters", exact=True).click()
                 for mode in ("workflow", "all"):
                     page.locator("#execweave-workflow-controls select").select_option(mode)
                     page.wait_for_function(

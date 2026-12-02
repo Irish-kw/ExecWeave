@@ -55,7 +55,9 @@ def test_hidden_path_labels_remain_readable_after_arrange_and_focus(tmp_path, th
         browser = _launch(playwright, executable)
         try:
             page = _open(browser, hidden_path_fixture(), theme)
+            page.get_by_role('tab', name='Advanced', exact=True).click()
             page.locator('#file-graph-filter').select_option('all')
+            page.get_by_role('tab', name='Execution graph', exact=True).click()
             page.locator('#arrange').click()
             initial = page.evaluate(READ_LABELS)
             # Guard against a vacuous zero from querying a nonexistent CSS class.

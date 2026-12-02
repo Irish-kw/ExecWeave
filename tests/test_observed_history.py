@@ -65,6 +65,8 @@ def load(page, records=None, *, full=False, g=None):
                entry('agent:b', [message(1, text='private sibling answer')])] if records is None else records
     if full:
         page.set_content(render_static_dashboard_html(g, conversation_entries=records))
+        page.get_by_role('tab', name='Advanced', exact=True).click()
+        page.get_by_role("tab", name="Selection evidence", exact=True).click()
         page.evaluate('window.__execweaveAgentPanel.render(window.__execweaveStaticGraph.nodes[0])')
         page.get_by_role('button', name='Browse observed history', exact=True).click()
     else:

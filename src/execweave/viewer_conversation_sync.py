@@ -34,7 +34,8 @@ function ensureConversationScope(){
   notifyConversationSync();
 }
 function publishConversationIndex(payload){
-  try{setEntries(payload.entries);if(payload.investigation!==undefined)window.__execweaveInvestigation?.setIndex(payload.investigation);return true}catch(_){return false}
+  try{setEntries(payload.entries);if(payload.investigation!==undefined)window.__execweaveInvestigation?.setIndex(payload.investigation)}catch(_){return false}
+  notifyConversationSync();return true;
 }
 async function refresh({allowDuringFinish=false,includeInvestigation=false}={}){
   ensureConversationScope();
@@ -51,7 +52,7 @@ async function refresh({allowDuringFinish=false,includeInvestigation=false}={}){
   const controller=new AbortController();conversationRefreshController=controller;
   const timeout=setTimeout(()=>controller.abort(),5000);
   const task=(async()=>{try{
-    const headers={};if(window.__execweaveToken)headers['X-ExecWeave-Token']=window.__execweaveToken;
+    const headers={'X-ExecWeave-View':'dashboard'};if(window.__execweaveToken)headers['X-ExecWeave-Token']=window.__execweaveToken;
     const response=includeInvestigation?
       await fetch('/conversations.json?investigation=1',{cache:'no-store',headers,signal:controller.signal}):
       await fetch('/conversations.json',{cache:'no-store',headers,signal:controller.signal});

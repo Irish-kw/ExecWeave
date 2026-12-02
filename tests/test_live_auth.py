@@ -4,16 +4,20 @@ import json
 import os
 import socket
 import struct
+import subprocess
 import sys
 import threading
 import time
+from http.cookiejar import CookieJar
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.parse import urlencode, urlsplit
+from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
 import pytest
 
+from execweave import dashboard_codex_launch, live_core
+from execweave.entry import main
 from execweave.live import (
     _AUTHENTICATED_LIVE_HTML,
     _LiveState,
@@ -22,6 +26,187 @@ from execweave.live import (
     _handler_factory,
     run_live,
 )
+
+
+@pytest.mark.parametrize(
+    ("command", "browser_opens"),
+    [
+        (["claude"], True),
+        (["codex"], True),
+        (["agy"], True),
+        (["cursor"], True),
+        (["opencode"], False),
+        (["ollama", "serve"], True),
+    ],
+    ids=["claude", "codex", "agy", "cursor", "opencode-manual-browser", "ollama-serve"],
+)
+def test_live_open_pairs_before_dispatching_the_provider_command(
+    tmp_path, monkeypatch, capsys, command, browser_opens
+):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    monkeypatch.setattr(dashboard_codex_launch, "_codex_help", lambda _exe: "      --no-daemon\n")
+    browser_requested = threading.Event()
+    provider_started = threading.Event()
+    allow_provider_exit = threading.Event()
+    addresses: list[str] = []
+    launched: list[list[str]] = []
+    result: list[int | BaseException] = []
+
+    def open_browser(address: str) -> bool:
+        addresses.append(address)
+        browser_requested.set()
+        return browser_opens
+
+    create_collector = live_core.create_collector
+
+    def create_controlled_collector(**kwargs):
+        collector = create_collector(**kwargs)
+        run = collector.run
+
+        def run_provider(argv):
+            launched.append(list(argv))
+            provider_started.set()
+            assert allow_provider_exit.wait(timeout=10)
+            return run([sys.executable, "-c", "pass"])
+
+        collector.run = run_provider
+        return collector
+
+    monkeypatch.setattr(live_core, "_open_pairing_browser", open_browser)
+    monkeypatch.setattr(live_core, "create_collector", create_controlled_collector)
+    output = tmp_path / "run"
+
+    def run_cli():
+        try:
+            result.append(main([
+                "live", "--open", "--no-files", "--no-network", "--linger", "0",
+                "--watch-root", str(tmp_path), "--output-dir", str(output), "--", *command,
+            ]))
+        except BaseException as exc:
+            result.append(exc)
+            browser_requested.set()
+
+    worker = threading.Thread(target=run_cli, daemon=True)
+    worker.start()
+    url = code = None
+    try:
+        assert browser_requested.wait(timeout=10)
+        assert not result, result
+        url, = addresses
+        lines = capsys.readouterr().out.splitlines()
+        code, = [
+            line.removeprefix("ExecWeave pairing code: ")
+            for line in lines
+            if line.startswith("ExecWeave pairing code: ")
+        ]
+        assert f"ExecWeave live: {url}" in lines
+        assert any("If the browser tab does not open, use the URL above." in line for line in lines)
+        assert code not in url
+        with urlopen(url, timeout=3) as response:
+            assert b"one-time pairing code" in response.read()
+        wrong_pairing = Request(url + "pair", data=b"code=wrong")
+        with pytest.raises(HTTPError) as wrong:
+            urlopen(wrong_pairing, timeout=3)
+        assert wrong.value.code == 403
+        assert not provider_started.wait(timeout=0.1)
+
+        cookies = CookieJar()
+        browser = build_opener(HTTPCookieProcessor(cookies))
+        pairing = Request(url + "pair", data=urlencode({"code": code}).encode())
+        with browser.open(pairing, timeout=3) as response:
+            assert response.geturl() == url
+            assert b"one-time pairing code" not in response.read()
+        assert any(cookie.has_nonstandard_attr("HttpOnly") for cookie in cookies)
+        assert provider_started.wait(timeout=3)
+        assert launched == ([["codex", "--no-daemon"]] if command == ["codex"] else [command])
+        with pytest.raises(HTTPError) as already_used:
+            urlopen(pairing, timeout=3)
+        assert already_used.value.code == 403
+    finally:
+        if url and code and not provider_started.is_set():
+            try:
+                urlopen(Request(url + "pair", data=urlencode({"code": code}).encode()), timeout=2).close()
+            except OSError:
+                pass
+        allow_provider_exit.set()
+        worker.join(timeout=10)
+    assert not worker.is_alive()
+    assert result == [0]
+    assert (output / "viewer.html").is_file()
+
+
+def test_live_open_does_not_wait_for_pairing_without_interactive_terminal(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: False)
+    monkeypatch.setattr(live_core.webbrowser, "open", lambda _url: True)
+
+    def unexpected_wait(self):
+        raise AssertionError("A redirected run must not wait for pairing")
+
+    monkeypatch.setattr(_PairingGate, "wait_for_pairing", unexpected_wait)
+    assert main([
+        "live", "--open", "--no-files", "--no-network", "--linger", "0",
+        "--watch-root", str(tmp_path), "--output-dir", str(tmp_path / "run"),
+        "--", sys.executable, "-c", "pass",
+    ]) == 0
+    assert "Enter the pairing code in the browser to start the command." not in capsys.readouterr().out
+
+
+def test_cancel_pairing_closes_server_without_starting_provider(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    addresses: list[str] = []
+    monkeypatch.setattr(live_core, "_open_pairing_browser", addresses.append)
+
+    def interrupt_pairing(self):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(_PairingGate, "wait_for_pairing", interrupt_pairing)
+    output = tmp_path / "run"
+    marker = tmp_path / "provider-started"
+    assert main([
+        "live", "--open", "--no-files", "--no-network", "--linger", "0",
+        "--watch-root", str(tmp_path), "--output-dir", str(output),
+        "--", sys.executable, "-c", f"from pathlib import Path; Path({str(marker)!r}).touch()",
+    ]) == 130
+    assert not marker.exists()
+    assert json.loads((output / "finalization.json").read_text(encoding="utf-8"))["state"] == "failed"
+    url, = addresses
+    with pytest.raises(OSError):
+        urlopen(url, timeout=2)
+
+
+def test_pairing_browser_does_not_share_the_terminal_or_block_the_launcher(monkeypatch):
+    waiting = threading.Event()
+    done = threading.Event()
+    calls = []
+
+    class ForegroundBrowser:
+        def wait(self):
+            waiting.set()
+            assert done.wait(timeout=3)
+
+    def start_browser(argv, **options):
+        calls.append((argv, options))
+        return ForegroundBrowser()
+
+    monkeypatch.setattr(live_core.subprocess, "Popen", start_browser)
+    url = "http://127.0.0.1:58024/"
+    try:
+        live_core._open_pairing_browser(url)
+        assert waiting.wait(timeout=3)
+        argv, options = calls[0]
+        assert argv == [sys.executable, "-m", "webbrowser", "-t", url]
+        assert all(options[name] is subprocess.DEVNULL for name in ("stdin", "stdout", "stderr"))
+        if os.name == "nt":
+            assert options["creationflags"] == subprocess.CREATE_NO_WINDOW
+        else:
+            assert options["start_new_session"]
+    finally:
+        done.set()
 
 
 def test_live_handler_requires_token_for_all_evidence_routes(tmp_path: Path) -> None:

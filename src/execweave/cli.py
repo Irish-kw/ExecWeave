@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,6 +10,7 @@ from .analysis import analyze_graph
 from .backends import backend_diagnostics, create_collector, resolve_backend
 from .benchmark import format_benchmark, run_benchmark
 from .correlation import correlate_tool_process
+from .dashboard_codex_launch import dashboard_provider_command
 from .focus import focus_graph
 from .graph import build_execution_graph, write_execution_graph
 from .graph_ops import (
@@ -112,7 +114,7 @@ def _add_live_arguments(parser: argparse.ArgumentParser) -> None:
         "--open",
         action="store_true",
         dest="open_browser",
-        help="Open the live graph in the default browser",
+        help="Open the live graph and pair before launching the command in an interactive terminal",
     )
     add_content_capture_arguments(parser)
 
@@ -647,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
         watch_root = (args.watch_root or Path.cwd()).expanduser().resolve()
         try:
             result = record_to_viewer(
-                command,
+                dashboard_provider_command(command),
                 watch_root=watch_root,
                 output_dir=args.output_dir,
                 backend=args.backend,
@@ -667,6 +669,23 @@ def main(argv: list[str] | None = None) -> int:
         if not command:
             parser.error("execweave live requires a command, e.g. execweave live --open -- claude")
         watch_root = (args.watch_root or Path.cwd()).expanduser().resolve()
+        wait_for_browser_pairing = (
+            args.open_browser
+            and sys.stdin is not None
+            and sys.stdin.isatty()
+            and sys.stdout is not None
+            and sys.stdout.isatty()
+        )
+
+        def announce_pairing_code(code: str) -> None:
+            print(f"ExecWeave pairing code: {code}", flush=True)
+            if wait_for_browser_pairing:
+                print(
+                    "Enter the pairing code in the browser to start the command. "
+                    "If the browser tab does not open, use the URL above. Press Ctrl+C to cancel.",
+                    flush=True,
+                )
+
         try:
             result = run_live(
                 command,
@@ -677,13 +696,14 @@ def main(argv: list[str] | None = None) -> int:
                 collect_network=not args.no_network,
                 port=args.port,
                 open_browser=args.open_browser,
+                wait_for_browser_pairing=wait_for_browser_pairing,
                 linger_seconds=args.linger,
                 content_capture=args.content_capture,
                 announce=lambda url: print(f"ExecWeave live: {url}", flush=True),
-                announce_pairing_code=lambda code: print(
-                    f"ExecWeave pairing code: {code}", flush=True
-                ),
+                announce_pairing_code=announce_pairing_code,
             )
+        except KeyboardInterrupt:
+            return 130
         except (FileExistsError, RuntimeError, ValueError, OSError) as exc:
             parser.error(str(exc))
         print(json.dumps(result.to_dict(), indent=2, sort_keys=True))

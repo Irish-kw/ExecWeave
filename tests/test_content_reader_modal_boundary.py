@@ -28,6 +28,8 @@ def open_body(page, root, origin):
     else:
         selected = sender
         page.evaluate('id=>window.__execweaveCore.selectNode(id)', selected)
+        page.get_by_role('tab', name='Advanced', exact=True).click()
+        page.get_by_role("tab", name="Run evidence", exact=True).click()
         page.get_by_role('button', name='Explore run', exact=True).click()
         page.get_by_role('button', name='Handoffs', exact=True).click()
         parent = EXPLORER

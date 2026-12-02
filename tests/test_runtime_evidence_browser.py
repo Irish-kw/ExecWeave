@@ -41,6 +41,8 @@ def graph():
 def load(page, data=None):
     data = data or graph()
     page.set_content(render_static_dashboard_html(data))
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Run evidence", exact=True).click()
     return data
 
 
@@ -148,6 +150,7 @@ def test_output_budget_and_navigation_boundary_are_visible(browser_page):
 def test_one_step_selection_action_keeps_exact_agent_isolation(browser_page):
     load(browser_page)
     browser_page.evaluate("window.__execweaveCore.selectNode('a')")
+    browser_page.get_by_role("tab", name="Selection evidence", exact=True).click()
     browser_page.get_by_role("button", name="Runtime evidence for selection", exact=True).click()
     rows = browser_page.locator(".execweave-runtime-row")
     assert set(rows.evaluate_all("nodes=>nodes.map(n=>n.dataset.runtimeId)")) == {"pa", "f", "net"}

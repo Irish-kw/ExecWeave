@@ -9,6 +9,8 @@ from .viewer_content_health import inject_content_health
 from .viewer_structure_share import inject_structure_share
 from .viewer_run_guide import inject_run_guide
 from .viewer_semantic_projection import project_provider_neutral_viewer_graph
+from .viewer_dashboard_tabs import inject_dashboard_tabs
+from .viewer_conversation_tab import inject_conversation_reader
 
 
 def _route_bundle_edges_on_ordered_rails(html: str) -> str:
@@ -244,7 +246,7 @@ def _stop_conversation_polling_after_finish(html: str) -> str:
         ),
         (
             "const agentPanelAPI={render,setEntries,refresh};",
-            "const agentPanelAPI={render,setEntries,refresh,finishConversationPolling,stopConversationPolling,whenFinished:()=>conversationFinishPromise,isFinishedSynchronized:()=>conversationPollingFinished&&conversationFinishSynchronized&&conversationScopeKey===JSON.stringify(conversationScope()),getSynchronizationStatus:synchronizationStatus};",
+            "const agentPanelAPI={render,setEntries,refresh,finishConversationPolling,stopConversationPolling,whenFinished:()=>conversationFinishPromise,isFinishedSynchronized:()=>conversationPollingFinished&&conversationFinishSynchronized&&conversationScopeKey===JSON.stringify(conversationScope()),getSynchronizationStatus:synchronizationStatus,getEntries:()=>entries};",
             "agent conversation export seam changed",
         ),
     )
@@ -274,6 +276,7 @@ _base.DASHBOARD_HTML = inject_flow_canvas(
 )
 _base.DASHBOARD_HTML = inject_structure_share(inject_content_health(inject_workflow_mode(_base.DASHBOARD_HTML)))
 _base.DASHBOARD_HTML = inject_run_guide(_base.DASHBOARD_HTML)
+_base.DASHBOARD_HTML = inject_conversation_reader(inject_dashboard_tabs(_base.DASHBOARD_HTML))
 DASHBOARD_HTML = _base.DASHBOARD_HTML
 render_static_dashboard_html = _base.render_static_dashboard_html
 

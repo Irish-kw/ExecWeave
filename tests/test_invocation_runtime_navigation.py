@@ -48,6 +48,9 @@ def fixture():
 
 def show(page, g, index):
     page.set_content(render_static_dashboard_html(g, investigation_index=index))
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Run evidence", exact=True).click()
+    page.get_by_text("Start with roles", exact=True).click()
     page.get_by_role("button", name="Browse calls", exact=True).click()
     page.locator(".investigation-row").first.locator("summary").click()
     page.get_by_role("button", name="Runtime evidence for this invocation", exact=True).wait_for()

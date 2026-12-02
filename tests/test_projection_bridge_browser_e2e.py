@@ -35,6 +35,7 @@ def test_real_dashboard_retains_native_files_and_respects_filters(tmp_path, owne
             page.wait_for_selector('.node')
             original = page.evaluate('JSON.stringify(window.__execweaveCore.getGraph())')
             results = []
+            page.get_by_role('tab', name='Advanced', exact=True).click()
             for mode, files in [('changed', {'write', 'raw-orphan'}), ('all', {'write', 'read', 'raw-orphan'}), ('hide', set()), ('all', {'write', 'read', 'raw-orphan'})]:
                 page.locator('#file-graph-filter').select_option(mode)
                 graph = page.evaluate('window.__execweaveCore.getDisplayGraph()')
@@ -45,6 +46,7 @@ def test_real_dashboard_retains_native_files_and_respects_filters(tmp_path, owne
                 assert page.evaluate('JSON.stringify(window.__execweaveCore.getGraph())') == original
                 results.append({'mode': mode, 'graph': graph})
             assert not errors
+            page.get_by_role('tab', name='Execution graph', exact=True).click()
             evidence = Path(os.environ.get('EXECWEAVE_VISUAL_ARTIFACT_DIR', tmp_path)) / f'projection-owned-{owned}'
             evidence.mkdir(parents=True, exist_ok=True)
             page.locator('#svg').screenshot(path=str(evidence / 'final.png'))

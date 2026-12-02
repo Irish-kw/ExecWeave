@@ -67,6 +67,7 @@ host.append(summary,search,status,rowsHost,selected,actions);section.prepend(hos
 // disclosure intent survive selection and live history refreshes.
 const evidence=document.getElementById('details'),empty=document.getElementById('details-empty');
 function placeGuide(){
+  if(host.parentElement?.id==='execweave-run-evidence')return;
   const reading=roleInventoryCurrent&&evidence.childElementCount>0&&empty?.hidden!==false;
   const assessment=document.getElementById('execweave-run-assessment');
   if(reading){

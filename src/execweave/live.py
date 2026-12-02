@@ -14,6 +14,7 @@ from .investigation_index import InvestigationCache
 from .viewer_limits import resolve_viewer_limits
 from .viewer_flow_layout import layers_of
 from .viewer_projection import (
+    dashboard_conversation_entries,
     internal_hook_process_ids_in_event,
     project_viewer_graph,
     render_graph_html as _projected_render_graph_html,
@@ -69,8 +70,8 @@ def _inject_live_auth(html: str) -> str:
     # authenticate these fetches instead. Remove the dead header branch from the
     # served page so no future code can accidentally revive URL-token propagation.
     return authenticated.replace(
-        "const headers={};if(window.__execweaveToken)headers['X-ExecWeave-Token']=window.__execweaveToken;",
-        "const headers={};",
+        "if(window.__execweaveToken)headers['X-ExecWeave-Token']=window.__execweaveToken;",
+        "",
     )
 
 
@@ -142,6 +143,15 @@ def _handler_factory(state, token: str, pairing=None):
                 target.relative_to(run_root_fs)
             except ValueError:
                 self._send(b"Not found", "text/plain; charset=utf-8", 404)
+                return
+            dashboard_view = (request_path == "/conversations.json"
+                              and self.headers.get("X-ExecWeave-View") == "dashboard"
+                              and hasattr(state, "dashboard_conversation_index"))
+            if dashboard_view:
+                detailed = _core.parse_qs(parsed.query).get("investigation") == ["1"]
+                payload = state.dashboard_conversation_index(run_root, include_investigation=detailed)
+                self._send(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                           "application/json; charset=utf-8")
                 return
             if not target.is_file():
                 payload = (
@@ -373,6 +383,13 @@ class _LiveState(_BaseLiveState):
             graph = self._raw_graph_locked()
         return conversation_index_payload(graph, run_root, investigation_cache=self._investigation_cache,
                                           include_investigation=include_investigation)
+
+    def dashboard_conversation_index(self, run_root: Path, *, include_investigation: bool = False):
+        with self._lock:
+            graph = self._raw_graph_locked()
+        payload = conversation_index_payload(graph, run_root, investigation_cache=self._investigation_cache,
+                                             include_investigation=include_investigation)
+        return {**payload, "entries": dashboard_conversation_entries(graph, run_root, payload["entries"])}
 
     def _refresh_incremental_locked(self) -> None:
         before_sequence = self._update_sequence

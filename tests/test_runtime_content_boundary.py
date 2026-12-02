@@ -23,6 +23,8 @@ def show(page):
         message(2, text="EXACT FINAL RESPONSE", phase="final_answer"),
     ])]
     page.set_content(render_static_dashboard_html(data, conversation_entries=records))
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Selection evidence", exact=True).click()
     page.evaluate("window.__execweaveCore.selectNode('agent:a')")
     page.get_by_role("button", name="Runtime evidence for selection", exact=True).wait_for()
 

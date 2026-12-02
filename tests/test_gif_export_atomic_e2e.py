@@ -75,7 +75,9 @@ def test_export_keeps_one_view_and_decoded_frames_grow_one_node_at_a_time(
                 page.locator("#download-gif").click()
                 page.wait_for_function("window.__held")
                 if mutation == "filter":
+                    page.get_by_role("tab", name="Advanced", exact=True).click()
                     page.locator("#file-graph-filter").select_option("hide")
+                    page.get_by_role("tab", name="Execution graph", exact=True).click()
                     page.wait_for_function("window.__execweaveCore.getDisplayGraph().nodes.length===1")
                 elif mutation == "theme":
                     page.locator("#theme-toggle").click()

@@ -70,6 +70,8 @@ def select(page, source, target):
     )
     assert group is not None
     page.evaluate("id=>window.__execweaveCore.selectNode(id)", group)
+    page.get_by_role("tab", name="Advanced", exact=True).click()
+    page.get_by_role("tab", name="Selection evidence", exact=True).click()
     page.locator(PANEL).wait_for()
     return group
 
