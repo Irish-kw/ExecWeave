@@ -51,6 +51,8 @@ ExecWeave は、AI Agent と AI 支援開発ツール向けの local-first obser
 
 最初の 5 行で Claude Code、OpenAI Codex、Google Antigravity（`agy`）、Cursor、OpenCode をそれぞれ起動します。`ollama serve` はローカルの Ollama サーバーを起動します。リクエストは別のターミナルから送信します。
 
+対話型ターミナルでは、`live` は一回限りの pairing code を表示し、ブラウザーでそのコードを入力してからコマンドを起動します。
+
 | モード | 確認するタイミングと場所 |
 | --- | --- |
 | `live` | 実行中にブラウザーでライブ Dashboard を確認します。`--open` でブラウザーが自動で開きます。 |
@@ -63,30 +65,17 @@ ExecWeave は、AI Agent と AI 支援開発ツール向けの local-first obser
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
-この例では処理自体が成功しても、観測証拠が不完全な場合があります。`observation-negative/graph.json` と `observation-negative/finalization.json` を確認してください。`execution_state=succeeded` は観測の完全性やタスクの独立した検証を証明しません。
-
 実行ディレクトリには `graph.json`、`viewer.html`、`conversations.json` が保存されます。ライブ実行では `finalization.json` も作成されます。
-
-### Provider integration の許可
-
-0.8.35 以降、`live` は hook 設定を確認するだけで、自動インストールや書き換えを行いません。ユーザー自身の環境で `execweave hooks install antigravity`（または `claude`、`codex`、`cursor`、`opencode`）を明示的に実行してください。sudo は使用しません。`execweave hooks status antigravity` は設定を変更せず確認します。Provider 側の承認が必要な場合もあります。**設定済みであることは証拠が届いたことを意味しません。** 受信証拠の欠落と観測の不完全性は、プロセスの終了コードとは独立して記録されます。
-
-**Live のプライバシーと認証（0.8.35）**
-
-`execweave live` と `execweave top` は、integration が公開する Provider／Model の内容（prompt、response、tool 値）を既定で完全に記録します。実行結果は確認のため利用者のマシンに保存されます。平文を保存できない場合は `--metadata-only` を指定してください。`--capture-content` は既定の動作を明示的に選択します。不正な capture policy は自動 recorder の境界で安全側の metadata-only に切り替わります。
-
-Live dashboard の URL に API credential を `?t=...` として含めることはありません。表示される URL に credential は含まれません。ブラウザーは POST body で一度限りの pairing code を送信し、`HttpOnly; SameSite=Strict` cookie を取得します。API client は非公開の `X-ExecWeave-Token` header を使います。
 
 ## ドキュメント
 
-- [Wiki ガイド](docs/wiki/Home.md)
-- [ライブ Dashboard](docs/live-graph.ja.md)
-- [観測の完全性とデモ](docs/observation-integrity.md)
-- [実行記録の整合性](docs/run-integrity.ja.md)
+詳しいガイドは [ExecWeave wiki](https://github.com/Irish-kw/ExecWeave/wiki) にあります。
 
-ほかにも LM Studio や LiteLLM Proxy とのローカル連携に対応しています。
-
-`complete_from_source: true` は、その integration point が渡した完全な値を保存したことを意味します。公開されていない model state や Provider 内部データを観測したという意味ではありません。
+| ガイド | 内容 |
+| --- | --- |
+| [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard のタブ、実行ファイル、実行の再表示、GIF エクスポート |
+| [CLI と連携](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider hook と承認、Ollama、LM Studio、LiteLLM Proxy、ゲートウェイ、フレームワークアダプター |
+| [Runtime と証拠](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | 証拠モデル、観測上の欠落、`complete_from_source: true`、プライバシー、live 認証、Linux バックエンド |
 
 ## ライセンス
 

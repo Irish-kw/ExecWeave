@@ -51,6 +51,8 @@ ExecWeave 是一個 local-first 的 AI Agent 與 AI 開發工具可觀測性專�
 
 前五行分別啟動 Claude Code、OpenAI Codex、Google Antigravity（`agy`）、Cursor 和 OpenCode。`ollama serve` 會啟動本機 Ollama 伺服器，再從另一個終端機送出請求。
 
+在互動式終端機中，`live` 會先顯示一次性 pairing code，等你在瀏覽器輸入後才啟動指令。
+
 | 模式 | 何時、在哪裡看 |
 | --- | --- |
 | `live` | 執行中在瀏覽器看即時 Dashboard。加 `--open` 會自動開啟瀏覽器。 |
@@ -63,30 +65,17 @@ ExecWeave 是一個 local-first 的 AI Agent 與 AI 開發工具可觀測性專�
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
-`execution_state=succeeded` 不代表完整觀測，也不等於經過獨立任務驗證。
-
 執行目錄包含 `graph.json`、`viewer.html` 和 `conversations.json`。即時執行另會寫入 `finalization.json`。
-
-### Provider integration 授權
-
-自 0.8.35 起，`live` 只檢查 hook 設定，不會自動安裝或改寫。請在使用者自己的環境明確執行 `execweave hooks install antigravity`（也支援 `claude`、`codex`、`cursor`、`opencode`），不要使用 sudo。`execweave hooks status antigravity` 只讀取設定。Provider 本身仍可能要求授權；**完成設定不等於已送出證據**。缺少證據與觀測不完整會獨立於行程退出結果記錄。
-
-**Live 隱私與驗證（0.8.35）**
-
-`execweave live` 與 `execweave top` 預設會保存 integration 真正暴露的完整 Provider／Model 內容（Prompt、Response、Tool value 等），因為 run 留在使用者自己的機器上供使用者檢視。若某次 run 不能保存這些 plaintext，請加上 `--metadata-only`；`--capture-content` 仍可使用，作用是明確選擇預設行為。無效的 capture policy 會在自動 recorder 邊界 fail closed 成 metadata-only。
-
-Live dashboard 不再把 API credential 放進 `?t=...`。公開顯示的 URL 不含 credential；瀏覽器以一次性 pairing code 經 POST body 換取 `HttpOnly; SameSite=Strict` cookie，非瀏覽器 API client 則使用私有的 `X-ExecWeave-Token` header。
 
 ## 文件
 
-- [Wiki 指南](docs/wiki/Home.md)
-- [即時 Dashboard](docs/live-graph.zh-TW.md)
-- [觀測完整度與範例](docs/observation-integrity.md)
-- [執行紀錄完整性](docs/run-integrity.zh-TW.md)
+詳細指南請見 [ExecWeave wiki](https://github.com/Irish-kw/ExecWeave/wiki)。
 
-其他本機整合包括 LM Studio 與 LiteLLM Proxy。
-
-`complete_from_source: true` 代表 ExecWeave 保存了該 integration point 所提供的完整內容；不代表 ExecWeave 能看到未暴露的模型內部狀態或 Provider 內部資料。
+| 指南 | 內容 |
+| --- | --- |
+| [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard 分頁、執行檔案、重新開啟 run、GIF 匯出 |
+| [CLI 與整合](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider hook 與授權、Ollama、LM Studio、LiteLLM Proxy、gateway、framework adapter |
+| [Runtime 與證據](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | 證據模型、觀測缺口、`complete_from_source: true`、隱私、live 驗證、Linux backend |
 
 ## 授權
 

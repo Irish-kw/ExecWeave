@@ -1,0 +1,50 @@
+name: Wiki
+
+# docs/wiki is the source of the GitHub wiki. Pages edited only in the wiki web
+# UI are replaced by the next sync, so change them in docs/wiki instead.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/wiki/**"
+      - ".github/workflows/wiki.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish docs/wiki to the repository wiki
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          wiki_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git"
+          if ! git clone --quiet --depth 1 "$wiki_url" wiki-checkout; then
+            echo "::error::The wiki repository is not available yet. Create any first page once under the repository's Wiki tab, then re-run this workflow."
+            exit 1
+          fi
+          find wiki-checkout -maxdepth 1 -type f -name '*.md' -delete
+          for page in docs/wiki/*.md; do
+            # Wiki pages link to each other by page name, without the .md suffix.
+            sed -E 's/\]\(([A-Za-z0-9_-]+)\.md(#[^)]*)?\)/](\1\2)/g' "$page" > "wiki-checkout/$(basename "$page")"
+          done
+          cd wiki-checkout
+          git add --all
+          if git diff --cached --quiet; then
+            echo "The wiki already matches docs/wiki."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898283+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Sync wiki from ${GITHUB_SHA}"
+          git push --quiet origin HEAD

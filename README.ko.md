@@ -47,9 +47,11 @@ execweave record --open -- codex
 execweave top -- codex
 ```
 
-ExecWeave includes an optional authoritative adapter SDK for CAMEL Workforce,
+ExecWeave는 AI Agent와 AI 지원 개발 도구를 위한 local-first 관측성 프로젝트입니다. Provider 수준의 의미 정보와 운영체제 runtime 증거를 하나의 대화형 Execution Graph로 결합합니다.
 
 첫 다섯 줄은 각각 Claude Code, OpenAI Codex, Google Antigravity(`agy`), Cursor, OpenCode를 실행합니다. `ollama serve`는 로컬 Ollama 서버를 시작하며, 다른 터미널에서 요청을 보낼 수 있습니다.
+
+대화형 터미널에서 `live`는 일회용 pairing code를 표시하고, 브라우저에 그 코드를 입력한 뒤에 명령을 시작합니다.
 
 | 모드 | 언제, 어디서 확인하나요 |
 | --- | --- |
@@ -63,30 +65,17 @@ ExecWeave includes an optional authoritative adapter SDK for CAMEL Workforce,
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
-이 예제는 작업이 성공해도 관측 증거가 불완전할 수 있습니다. `observation-negative/graph.json`과 `observation-negative/finalization.json`을 확인하세요. `execution_state=succeeded`는 관측의 완전성이나 작업의 독립적인 검증을 의미하지 않습니다.
-
 실행 디렉터리에는 `graph.json`, `viewer.html`, `conversations.json`이 저장됩니다. 실시간 실행은 `finalization.json`도 저장합니다.
-
-### Provider integration 승인
-
-0.8.35부터 `live`는 hook 구성을 확인만 하며 설치하거나 수정하지 않습니다. 사용자 소유 환경에서 sudo 없이 `execweave hooks install antigravity`(또는 `claude`, `codex`, `cursor`, `opencode`)를 명시적으로 실행하세요. `execweave hooks status antigravity`는 구성을 변경하지 않고 확인합니다. Provider 승인이 추가로 필요할 수도 있습니다. **구성 완료가 증거 전달을 의미하지는 않습니다.** 수신 증거 누락과 관측 불완전성은 프로세스 종료 코드와 별도로 기록됩니다.
-
-**Live 개인정보 보호 및 인증(0.8.35)**
-
-`execweave live`와 `execweave top`은 integration이 노출하는 Provider/Model 내용(prompt, response, tool 값)을 기본적으로 모두 기록합니다. 실행 데이터는 사용자가 검토할 수 있도록 자신의 컴퓨터에 남습니다. 일반 텍스트를 저장하면 안 되는 경우 `--metadata-only`를 사용하세요. `--capture-content`는 기본 동작을 명시적으로 선택합니다. 잘못된 capture policy는 자동 recorder 경계에서 안전하게 metadata-only로 전환됩니다.
-
-Live dashboard URL에는 더 이상 API credential이 `?t=...` 형태로 포함되지 않습니다. 표시되는 URL에는 인증 정보가 없습니다. 브라우저는 POST body로 일회성 pairing code를 보내 `HttpOnly; SameSite=Strict` cookie를 받으며, API client는 비공개 `X-ExecWeave-Token` header를 사용합니다.
 
 ## 문서
 
-- [Wiki 가이드](docs/wiki/Home.md)
-- [실시간 Dashboard](docs/live-graph.ko.md)
-- [관측 완전성과 데모](docs/observation-integrity.md)
-- [실행 기록 무결성](docs/run-integrity.ko.md)
+자세한 가이드는 [ExecWeave wiki](https://github.com/Irish-kw/ExecWeave/wiki)에 있습니다.
 
-그 밖의 로컬 연동에는 LM Studio와 LiteLLM Proxy가 있습니다.
-
-`complete_from_source: true`는 해당 integration point가 전달한 전체 값을 저장했다는 뜻입니다. 노출되지 않은 model state나 Provider 내부 데이터를 관측했다는 뜻은 아닙니다.
+| 가이드 | 내용 |
+| --- | --- |
+| [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard 탭, 실행 파일, 실행 다시 열기, GIF 내보내기 |
+| [CLI 및 통합](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider hook 및 승인, Ollama, LM Studio, LiteLLM Proxy, 게이트웨이, 프레임워크 어댑터 |
+| [Runtime 및 증거](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | 증거 모델, 관측 공백, `complete_from_source: true`, 개인정보 보호, live 인증, Linux 백엔드 |
 
 ## 라이선스
 

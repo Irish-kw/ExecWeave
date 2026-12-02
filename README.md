@@ -47,9 +47,11 @@ execweave record --open -- codex
 execweave top -- codex
 ```
 
-ExecWeave is a local-first observability project for AI agents and AI-assisted development tools. It combines provider-level semantics with operating-system runtime evidence and presents them as one interactive execution graph.
+ExecWeave is local-first observability for AI agents and AI-assisted development tools. It combines provider-level semantics with operating-system runtime evidence in one interactive execution graph.
 
 The first five commands launch Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor, and OpenCode. `ollama serve` starts a local Ollama server. Send requests from a second terminal.
+
+In an interactive terminal, `live` prints a one-time pairing code and starts the command only after you enter that code in the browser.
 
 | Mode | Where and when to look |
 | --- | --- |
@@ -57,38 +59,23 @@ The first five commands launch Claude Code, OpenAI Codex, Google Antigravity (`a
 | `record` | Collect during the run and review the saved `viewer.html` afterward. `--open` opens it when the command exits. |
 | `top` | Watch live activity in a separate terminal window. The original terminal stays interactive for Codex. Add `--open` to also open the browser. |
 
-Try the built-in demo without installing a provider or a hook. Open `observation-negative/viewer.html` when it finishes.
+Try the built-in demo without a provider or hook, then open `observation-negative/viewer.html`.
 
 ```bash
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
-`execution_state=succeeded` is not the same as complete observation.
-
-The run directory contains `graph.json`, `viewer.html`, and `conversations.json`. Live runs also save `finalization.json`.
-
-**Conversation rounds** stay with the correct agent in both live and finished runs.
-
-### Provider integration approval
-
-Since 0.8.35, `live` only checks hook configuration; it never installs or rewrites it. Explicitly run `execweave hooks install antigravity` (or `claude`, `codex`, `cursor`, `opencode`) from your user-owned environment, without sudo. `execweave hooks status antigravity` checks setup without writing. Provider approval may still be required. **Configured does not mean evidence was delivered.** Missing delivery and incomplete observation are recorded independently of process exit.
-
-**Live privacy and authentication (0.8.35)**
-
-`execweave live` and `execweave top` record the complete provider/model content an integration exposes (prompts, responses, tool values) by default, because the run stays on your own machine for you to inspect. Add `--metadata-only` when a run must not store that plaintext; `--capture-content` remains accepted and selects the default explicitly. Invalid capture-policy values fail closed to metadata-only at automatic recorder boundaries.
-
-The live dashboard no longer puts its API credential in `?t=...`. The announced URL contains no credential. Browser access uses a one-time pairing code submitted in a POST body and then an `HttpOnly; SameSite=Strict` cookie; non-browser API clients use the private `X-ExecWeave-Token` header.
+Each run directory contains `graph.json`, `viewer.html`, and `conversations.json`. Live runs also save `finalization.json`.
 
 ## Documentation
 
-- [Wiki guides](docs/wiki/Home.md)
-- [Live Dashboard](docs/live-graph.md)
-- [Observation integrity and the demo](docs/observation-integrity.md)
-- [Run integrity](docs/run-integrity.md)
+Detailed guides live in the [ExecWeave wiki](https://github.com/Irish-kw/ExecWeave/wiki).
 
-Other local integrations include LM Studio and LiteLLM Proxy.
-
-`complete_from_source: true` means ExecWeave stored the complete value delivered by that integration point. It does **not** mean ExecWeave observed hidden model state or provider-side data that was never exposed.
+| Guide | Topics |
+| --- | --- |
+| [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard tabs, run files, reopening runs, GIF export |
+| [CLI and integrations](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider hooks and approval, Ollama, LM Studio, LiteLLM Proxy, gateways, framework adapters |
+| [Runtime and evidence](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | Evidence model, observation gaps, `complete_from_source: true`, privacy, live authentication, Linux backends |
 
 ## License
 

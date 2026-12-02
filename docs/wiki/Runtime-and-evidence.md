@@ -43,6 +43,14 @@ Depending on the integration, this can include prompts, messages, request/respon
 
 `complete_from_source: true` means ExecWeave stored the complete value delivered by that integration point. It does **not** mean ExecWeave observed hidden model state or provider-side data that was never exposed.
 
+## Handoff observation gaps
+
+In multi-role agent workflows, ExecWeave flags recorded handoffs where a send event has no matching observed receive event. It identifies the sender and recipient and records `message_receive_not_observed` in `graph.json`. The Dashboard shows the gap as a handoff alert above the graph and as **Receive not observed** in **Agent conversations**.
+
+This is an observation gap, not proof of failed delivery. The receiver may have run outside the observed scope, or its provider may not expose a receive event.
+
+Likewise, `execution_state=succeeded` only records how the process exited. It does not establish complete observation or independent task verification. **Run overview** reports these axes separately.
+
 ## Runtime and graph commands
 
 The graph examples use the output from the Dashboard guide. The `strace` backend is Linux-only.
@@ -96,4 +104,6 @@ Limits: the call id is only as trustworthy as the harness and hook that supply i
 
 ## Live access and capture settings
 
-`live` and `top` store the content exposed by provider and model integrations by default. Use `--metadata-only` to keep prompts, responses, and tool values out of the run. The announced Dashboard URL has no credential. The browser submits a one-time pairing code by POST and receives an `HttpOnly; SameSite=Strict` cookie. Non-browser clients use the private `X-ExecWeave-Token` header.
+`live` and `top` store the content exposed by provider and model integrations by default. Use `--metadata-only` to keep prompts, responses, and tool values out of the run. `--capture-content` remains accepted and selects the default explicitly. An invalid capture-policy value fails closed to metadata-only at automatic recorder boundaries. The announced Dashboard URL has no credential. The browser submits a one-time pairing code by POST and receives an `HttpOnly; SameSite=Strict` cookie. Non-browser clients use the private `X-ExecWeave-Token` header.
+
+In an interactive terminal, `live` (and `top --open`) wait for the pairing code before starting the command, so a provider that takes over the terminal cannot hide the code. A mistyped code returns to the pairing form; each code works once. Redirected or non-interactive runs start immediately.

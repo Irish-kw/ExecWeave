@@ -51,6 +51,8 @@ ExecWeave 是一个 local-first 的 AI Agent 与 AI 开发工具可观测性项�
 
 前五行分别启动 Claude Code、OpenAI Codex、Google Antigravity（`agy`）、Cursor 和 OpenCode。`ollama serve` 启动本地 Ollama 服务器，可从另一个终端发送请求。
 
+在交互式终端中，`live` 会先显示一次性 pairing code，等你在浏览器中输入后才启动命令。
+
 | 模式 | 何时、在哪里查看 |
 | --- | --- |
 | `live` | 运行期间在浏览器查看实时 Dashboard。加 `--open` 会自动打开浏览器。 |
@@ -63,30 +65,17 @@ ExecWeave 是一个 local-first 的 AI Agent 与 AI 开发工具可观测性项�
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
-此示例的任务即使成功，观察证据也可能不完整。请检查 `observation-negative/graph.json` 和 `observation-negative/finalization.json`；`execution_state=succeeded` 不代表观察完整，也不等于经过独立的任务验证。
-
 运行目录包含 `graph.json`、`viewer.html` 和 `conversations.json`。实时运行还会写入 `finalization.json`。
-
-### Provider integration 授权
-
-从 0.8.35 起，`live` 只检查 hook 配置，不会自动安装或修改。请在用户自己的环境中明确执行 `execweave hooks install antigravity`（也支持 `claude`、`codex`、`cursor`、`opencode`），不要使用 sudo。`execweave hooks status antigravity` 只读取配置，Provider 本身仍可能要求授权。**完成配置不等于已收到证据。** 缺少接收证据与观察不完整，会独立于进程退出状态进行记录。
-
-**Live 隐私与身份验证（0.8.35）**
-
-`execweave live` 和 `execweave top` 默认保存 integration 实际暴露的完整 Provider/Model 内容（prompt、response、tool 值），因为运行记录留在用户自己的机器上供检查。如果不能保存明文，请使用 `--metadata-only`；`--capture-content` 仍可显式选择默认行为。无效的 capture policy 会在自动 recorder 边界安全地降级为 metadata-only。
-
-Live dashboard 不再将 API credential 放在 `?t=...` 中。显示的 URL 不含 credential；浏览器通过 POST body 提交一次性 pairing code，换取 `HttpOnly; SameSite=Strict` cookie；非浏览器 API client 使用私有的 `X-ExecWeave-Token` header。
 
 ## 文档
 
-- [Wiki 指南](docs/wiki/Home.md)
-- [实时 Dashboard](docs/live-graph.zh-CN.md)
-- [观察完整性与示例](docs/observation-integrity.md)
-- [运行记录完整性](docs/run-integrity.zh-CN.md)
+详细指南请见 [ExecWeave wiki](https://github.com/Irish-kw/ExecWeave/wiki)。
 
-其他本地集成包括 LM Studio 和 LiteLLM Proxy。
-
-`complete_from_source: true` 表示 ExecWeave 保存了该 integration point 提供的完整内容；不代表 ExecWeave 看到了未暴露的模型内部状态或 Provider 内部数据。
+| 指南 | 内容 |
+| --- | --- |
+| [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard 标签页、运行文件、重新打开运行、GIF 导出 |
+| [CLI 与集成](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider hook 与授权、Ollama、LM Studio、LiteLLM Proxy、gateway、framework adapter |
+| [Runtime 与证据](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | 证据模型、观测缺口、`complete_from_source: true`、隐私、live 身份验证、Linux backend |
 
 ## 许可
 
