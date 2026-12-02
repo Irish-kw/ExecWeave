@@ -156,10 +156,13 @@ def test_failed_final_sync_has_retry_and_keeps_old_history(page):
     prepare_sync(page, {"error": "not an index"})
     assert page.evaluate("window.__execweaveAgentPanel.finishConversationPolling()") is False
     assert page.locator('[data-axis="synchronization"]').get_attribute("data-state") == "failed"
+    # The selection is read in the graph side panel; delivery checks in Run overview.
+    page.get_by_role("tab", name="Execution graph", exact=True).click()
     page.evaluate(
         "window.__execweaveAgentPanel.render(window.__execweaveCore.getDisplayGraph().nodes.find(n=>n.id==='a'))"
     )
     assert "old answer" in page.locator("#details").inner_text()
+    page.get_by_role("tab", name="Run overview", exact=True).click()
     page.evaluate(
         "()=>{window.fetch=async()=>{window.fetchCount++;return {ok:true,json:async()=>({session_id:'delivery-run',entries:[]})}}}"
     )
@@ -289,6 +292,7 @@ def test_browser_rejects_internally_inconsistent_receipt(page, tmp_path):
 
 def test_dialog_reading_is_not_replaced_by_delivery_updates(page, tmp_path):
     load(page)
+    page.get_by_role("tab", name="Execution graph", exact=True).click()
     page.evaluate(
         "window.__execweaveAgentPanel.render(window.__execweaveCore.getDisplayGraph().nodes.find(n=>n.id==='a'))"
     )

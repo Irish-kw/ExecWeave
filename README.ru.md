@@ -65,7 +65,19 @@ ExecWeave — это local-first проект наблюдаемости для 
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
+Задача в примере может завершиться успешно, даже если данные наблюдения неполные. Проверьте `observation-negative/graph.json` и `observation-negative/finalization.json`: `execution_state=succeeded` не доказывает полноту наблюдения или независимую проверку задачи.
+
 В каталоге запуска сохраняются `graph.json`, `viewer.html` и `conversations.json`. При работе в режиме live также создаётся `finalization.json`.
+
+### Разрешение Provider integration
+
+Начиная с 0.8.35 команда `live` только проверяет настройки hook и не устанавливает и не изменяет их автоматически. Явно запустите `execweave hooks install antigravity` (или `claude`, `codex`, `cursor`, `opencode`) в пользовательской среде без sudo. `execweave hooks status antigravity` проверяет конфигурацию без записи. Дополнительно может потребоваться разрешение провайдера. **Настроенный hook не доказывает получение данных наблюдения.** Отсутствие подтверждения получения и неполнота наблюдения фиксируются независимо от кода завершения процесса.
+
+**Конфиденциальность и аутентификация Live (0.8.35)**
+
+По умолчанию `execweave live` и `execweave top` сохраняют всё содержимое Provider/Model, раскрываемое интеграцией (prompts, responses, значения tools), поскольку результаты запуска остаются на компьютере пользователя. Если нельзя сохранять открытый текст, используйте `--metadata-only`. `--capture-content` явно выбирает стандартное поведение. Недопустимая политика захвата на границах автоматических рекордеров безопасно переводится в режим metadata-only.
+
+Live dashboard больше не передаёт API credential через `?t=...`. Отображаемый URL не содержит credential. Браузер отправляет одноразовый pairing code в теле POST и получает cookie `HttpOnly; SameSite=Strict`; API-клиенты используют закрытый заголовок `X-ExecWeave-Token`.
 
 ## Документация
 
@@ -76,6 +88,11 @@ python -m execweave.observation_demo --output-dir ./observation-negative
 | [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Вкладки Dashboard, файлы запуска, повторное открытие, экспорт GIF |
 | [CLI и интеграции](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Hooks провайдеров и одобрение, Ollama, LM Studio, LiteLLM Proxy, шлюзы, адаптеры фреймворков |
 | [Runtime и доказательства](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | Модель доказательств, пробелы наблюдения, `complete_from_source: true`, конфиденциальность, аутентификация live, бэкенды Linux |
+
+- [Руководства в вики](docs/wiki/Home.md)
+- [Панель наблюдения](docs/live-graph.ru.md)
+- [Целостность наблюдений и демонстрация](docs/observation-integrity.md)
+- [Целостность записей запуска](docs/run-integrity.ru.md)
 
 ## Лицензия
 

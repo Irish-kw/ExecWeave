@@ -65,7 +65,19 @@ Die integrierte Demo benötigt weder Provider noch Hooks. Öffnen Sie danach `ob
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
+Die Beispielaufgabe kann erfolgreich sein, obwohl Beobachtungsdaten unvollständig bleiben. Prüfen Sie `observation-negative/graph.json` und `observation-negative/finalization.json`; `execution_state=succeeded` beweist weder eine vollständige Beobachtung noch eine unabhängige Aufgabenvalidierung.
+
 Das Ausgabeverzeichnis enthält `graph.json`, `viewer.html` und `conversations.json`. Live-Läufe speichern zusätzlich `finalization.json`.
+
+### Provider-Integration freigeben
+
+Seit 0.8.35 überprüft `live` die Hook-Konfiguration nur; es installiert oder überschreibt keine Hooks. Installieren Sie `execweave hooks install antigravity` (alternativ `claude`, `codex`, `cursor` oder `opencode`) ausdrücklich in Ihrer eigenen Benutzerumgebung, ohne sudo. `execweave hooks status antigravity` prüft die Konfiguration ohne Änderungen. Gegebenenfalls ist auch die Freigabe durch den Provider nötig. **Konfiguriert bedeutet nicht, dass Beobachtungsdaten eingegangen sind.** Fehlende Zustellbelege und unvollständige Beobachtung werden unabhängig vom Prozess-Exit erfasst.
+
+**Live-Datenschutz und Authentifizierung (0.8.35)**
+
+`execweave live` und `execweave top` erfassen standardmäßig vollständige Provider-/Modellinhalte, soweit die Integration sie bereitstellt (Prompts, Antworten und Tool-Werte); der Lauf bleibt zur Prüfung auf Ihrem Rechner. Wenn Klartext nicht gespeichert werden darf, verwenden Sie `--metadata-only`. `--capture-content` wählt weiterhin ausdrücklich das Standardverhalten. Ungültige Capture-Richtlinien schalten automatische Recorder nach dem Fail-Closed-Prinzip auf metadata-only.
+
+Das Live-Dashboard überträgt keine API-Zugangsdaten mehr über `?t=...`. Die angezeigte URL enthält keine Zugangsdaten. Browser tauschen einen einmaligen Pairing-Code im POST-Body gegen ein `HttpOnly; SameSite=Strict`-Cookie ein; API-Clients verwenden den privaten Header `X-ExecWeave-Token`.
 
 ## Dokumentation
 
@@ -76,6 +88,11 @@ Ausführliche Anleitungen finden Sie im [ExecWeave-Wiki](https://github.com/Iris
 | [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard-Tabs, Laufdateien, erneutes Öffnen, GIF-Export |
 | [CLI und Integrationen](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider-Hooks und Freigabe, Ollama, LM Studio, LiteLLM Proxy, Gateways, Framework-Adapter |
 | [Runtime und Evidenz](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | Evidenzmodell, Beobachtungslücken, `complete_from_source: true`, Datenschutz, Live-Authentifizierung, Linux-Backends |
+
+- [Wiki-Anleitungen](docs/wiki/Home.md)
+- [Live-Dashboard](docs/live-graph.de.md)
+- [Beobachtungsintegrität und Demo](docs/observation-integrity.md)
+- [Integrität von Läufen](docs/run-integrity.de.md)
 
 ## Lizenz
 

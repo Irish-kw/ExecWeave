@@ -65,7 +65,21 @@ Try the built-in demo without a provider or hook, then open `observation-negativ
 python -m execweave.observation_demo --output-dir ./observation-negative
 ```
 
-Each run directory contains `graph.json`, `viewer.html`, and `conversations.json`. Live runs also save `finalization.json`.
+`execution_state=succeeded` is not the same as complete observation.
+
+The run directory contains `graph.json`, `viewer.html`, and `conversations.json`. Live runs also save `finalization.json`.
+
+**Conversation rounds** stay with the correct agent in both live and finished runs.
+
+### Provider integration approval
+
+Since 0.8.35, `live` only checks hook configuration; it never installs or rewrites it. Explicitly run `execweave hooks install antigravity` (or `claude`, `codex`, `cursor`, `opencode`) from your user-owned environment, without sudo. `execweave hooks status antigravity` checks setup without writing. Provider approval may still be required. **Configured does not mean evidence was delivered.** Missing delivery and incomplete observation are recorded independently of process exit.
+
+**Live privacy and authentication (0.8.35)**
+
+`execweave live` and `execweave top` record the complete provider/model content an integration exposes (prompts, responses, tool values) by default, because the run stays on your own machine for you to inspect. Add `--metadata-only` when a run must not store that plaintext; `--capture-content` remains accepted and selects the default explicitly. Invalid capture-policy values fail closed to metadata-only at automatic recorder boundaries.
+
+The live dashboard no longer puts its API credential in `?t=...`. The announced URL contains no credential. Browser access uses a one-time pairing code submitted in a POST body and then an `HttpOnly; SameSite=Strict` cookie; non-browser API clients use the private `X-ExecWeave-Token` header.
 
 ## Documentation
 
@@ -76,6 +90,11 @@ Detailed guides live in the [ExecWeave wiki](https://github.com/Irish-kw/ExecWea
 | [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard tabs, run files, reopening runs, GIF export |
 | [CLI and integrations](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider hooks and approval, Ollama, LM Studio, LiteLLM Proxy, gateways, framework adapters |
 | [Runtime and evidence](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | Evidence model, observation gaps, `complete_from_source: true`, privacy, live authentication, Linux backends |
+
+- [Wiki guides](docs/wiki/Home.md)
+- [Live Dashboard](docs/live-graph.md)
+- [Observation integrity and the demo](docs/observation-integrity.md)
+- [Run integrity](docs/run-integrity.md)
 
 ## License
 
