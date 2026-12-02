@@ -18,9 +18,8 @@ pytestmark = pytest.mark.viewer_e2e
 def show(page, g=None):
     g = graph() if g is None else g
     page.set_content(render_static_dashboard_html(g))
-    page.get_by_role("tab", name="Advanced", exact=True).click()
-    page.get_by_role("tab", name="Run evidence", exact=True).click()
-    page.get_by_text("Start with roles", exact=True).click()
+    # The role guide lives in Run overview; the graph side panel shows selections.
+    page.get_by_role("tab", name="Run overview", exact=True).click()
     return g
 
 
@@ -42,7 +41,7 @@ def test_same_names_select_exact_agent_without_taking_camera(browser_page):
     browser_page.locator("#zoom-in").click()
     browser_page.wait_for_timeout(300)
     before = browser_page.locator("#viewport").get_attribute("transform")
-    browser_page.get_by_role("tab", name="Advanced", exact=True).click()
+    browser_page.get_by_role("tab", name="Run overview", exact=True).click()
     browser_page.locator('#execweave-run-guide-roles button[data-agent-id="b"]').click()
     assert browser_page.locator("#nodes .node.selected").get_attribute("data-id") == "b"
     assert browser_page.locator("#viewport").get_attribute("transform") == before
@@ -153,15 +152,16 @@ def test_actual_compact_transition_does_not_reuse_retained_role_snapshot(browser
     html = render_static_dashboard_html(graph())
     assert _CORE_SEAM in html
     browser_page.set_content(html.replace(_CORE_SEAM, _CORE_TEST_SEAM, 1))
+    browser_page.get_by_role("tab", name="Run overview", exact=True).click()
     assert browser_page.locator("#execweave-run-guide-roles button").count() == 2
     browser_page.evaluate("""()=>{
       const compact={session_id:'other',live_payload_compact:true,node_count:100000,edge_count:100000,nodes:[],edges:[]};
       window.__execweaveCore.setSnapshot(compact);window.__execweaveDashboard.onPayload({graph:compact});
     }""")
+    # The protective banner belongs to the graph; the role guide to Run overview.
+    browser_page.get_by_role("tab", name="Execution graph", exact=True).click()
     assert browser_page.locator("#protective").is_visible()
-    browser_page.get_by_role("tab", name="Advanced", exact=True).click()
-    browser_page.get_by_role("tab", name="Run evidence", exact=True).click()
-    browser_page.get_by_text("Start with roles", exact=True).click()
+    browser_page.get_by_role("tab", name="Run overview", exact=True).click()
     assert not browser_page.locator("#execweave-run-guide-roles button").count()
     assert browser_page.get_by_label("Find role in run guide").is_disabled()
     assert browser_page.get_by_role("button", name="Browse calls", exact=True).is_disabled()

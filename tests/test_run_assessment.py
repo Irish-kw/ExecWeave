@@ -312,11 +312,13 @@ def test_plain_text_provenance_cannot_inject_html(browser_page):
 def test_full_static_dashboard_exposes_metadata_assessment(browser_page):
     from execweave.viewer_projection import render_graph_html
     browser_page.set_content(render_graph_html(graph_fixture()))
-    browser_page.get_by_role("tab", name="Advanced", exact=True).click()
-    browser_page.get_by_role("tab", name="Run evidence", exact=True).click()
     assert browser_page.locator("#execweave-run-assessment").count() == 1
+    # With nothing selected, the graph side panel shows the latest activity;
+    # the run assessment is read in Run overview.
+    assert browser_page.locator("#current-title").is_visible()
+    assert not browser_page.locator("#inspector #execweave-run-assessment").count()
+    browser_page.get_by_role("tab", name="Run overview", exact=True).click()
     assert browser_page.locator("#execweave-run-assessment").is_visible()
-    assert not browser_page.locator("#current-title").is_visible()
     assert browser_page.locator('[data-axis="execution"]').get_attribute("data-state") == "succeeded"
     assert browser_page.locator('[data-axis="task"]').get_attribute("data-state") == "unverified"
 

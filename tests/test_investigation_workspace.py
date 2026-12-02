@@ -297,8 +297,6 @@ def browser_page():
 def show(page, graph, index):
     from execweave.dashboard_shell import render_static_dashboard_html
     page.set_content(render_static_dashboard_html(graph, investigation_index=index))
-    page.get_by_role("tab", name="Advanced", exact=True).click()
-    page.get_by_role("tab", name="Run evidence", exact=True).click()
     page.get_by_role("button", name="Explore run", exact=True).click()
 
 

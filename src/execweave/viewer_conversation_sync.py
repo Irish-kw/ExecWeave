@@ -34,8 +34,8 @@ function ensureConversationScope(){
   notifyConversationSync();
 }
 function publishConversationIndex(payload){
-  try{setEntries(payload.entries);if(payload.investigation!==undefined)window.__execweaveInvestigation?.setIndex(payload.investigation)}catch(_){return false}
-  notifyConversationSync();return true;
+  // Listeners run from dispatchEvent and cannot make publication fail.
+  try{setEntries(payload.entries);if(payload.investigation!==undefined)window.__execweaveInvestigation?.setIndex(payload.investigation);notifyConversationSync();return true}catch(_){return false}
 }
 async function refresh({allowDuringFinish=false,includeInvestigation=false}={}){
   ensureConversationScope();

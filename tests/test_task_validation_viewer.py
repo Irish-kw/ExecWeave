@@ -51,6 +51,8 @@ def select(page, value):
 
 
 def open_dialog(page):
+    # External task reports are part of the run assessment in Run overview.
+    page.get_by_role("tab", name="Run overview", exact=True).click()
     page.get_by_role("button", name="Review external task reports", exact=True).click()
 
 

@@ -4,22 +4,66 @@ from .viewer_conversation_rows import CONVERSATION_ROWS_JS
 
 
 _STYLE = """
-#execweave-agent-conversations .run-transcript,
-#execweave-advanced-conversations .run-transcript{max-width:980px;margin:0 auto}
-.run-transcript h1,.run-transcript h2{margin:0 0 12px;font-size:18px}
-.run-transcript .transcript-note{font-size:12px;color:var(--muted);margin:8px 0 12px}
+.run-transcript{max-width:960px;margin:0 auto}
+.run-transcript [hidden]{display:none!important}
+.run-transcript .transcript-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:16px}
+.run-transcript h1,.run-transcript h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.run-transcript h2{font-size:16px;font-weight:650}
+.run-transcript .transcript-summary{margin:4px 0 0;color:var(--muted);font-size:13px}
+.run-transcript .transcript-summary .attention{color:var(--noncausal);font-weight:600}
+.run-transcript .transcript-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.run-transcript .transcript-tools label{color:var(--muted);font-size:12px}
+.run-transcript .transcript-search{position:relative}
+.run-transcript .transcript-search::before{content:"\\2315";position:absolute;left:10px;top:50%;transform:translateY(-52%);color:var(--muted);pointer-events:none}
+.run-transcript .transcript-search input{width:min(260px,60vw);height:32px;padding:0 10px 0 28px}
+.run-transcript select.transcript-control{height:32px;max-width:min(280px,80vw);padding:0 8px}
+.run-transcript .transcript-note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--text);margin:0 0 14px;padding:10px 12px;
+  border:1px solid var(--border);border-radius:10px;background:var(--panel2)}
+.run-transcript .transcript-note::before{content:"i";flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;
+  background:var(--border-strong);color:var(--panel);font-size:11px;font-weight:800;font-style:normal}
 .run-transcript .transcript-note:empty{display:none}
-.run-transcript .transcript-row{padding:12px 14px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
-.run-transcript .transcript-row:last-child{border-bottom:0}
-.run-transcript .transcript-list:not(:empty){background:var(--panel);border:1px solid var(--border);border-radius:9px;margin-bottom:12px}
-.run-transcript .transcript-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px}
-.run-transcript .transcript-state,.run-transcript time{color:var(--muted);font-size:12px}
-.run-transcript .transcript-body,.run-transcript .hook-body{margin:6px 0 0;white-space:pre-wrap;font-size:14px;line-height:1.55}
-.run-transcript .transcript-control{font:inherit;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--panel2);color:var(--text)}
+.run-transcript .transcript-list:not(:empty){background:var(--panel);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;padding:6px 0}
+.run-transcript .transcript-row{display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 12px;padding:10px 18px;overflow-wrap:anywhere}
+.run-transcript .transcript-row[hidden]{display:none}
+.run-transcript .transcript-row:hover{background:color-mix(in srgb,var(--panel2) 70%,transparent)}
+.run-transcript .transcript-row+.transcript-row:not(.is-continued){border-top:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.run-transcript .transcript-row.is-continued{padding-top:0}
+.run-transcript .transcript-row.is-continued .transcript-meta,.run-transcript .transcript-row.is-continued .transcript-avatar{display:none}
+.run-transcript .transcript-avatar{grid-row:1/span 4;width:32px;height:32px;margin-top:2px;border-radius:50%;display:grid;place-items:center;
+  background:var(--avatar,var(--node-other));color:#fff;font-size:12px;font-weight:700;letter-spacing:.02em;user-select:none}
+.run-transcript .transcript-row>:not(.transcript-avatar){grid-column:2}
+.run-transcript .transcript-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;min-width:0}
+.run-transcript .transcript-route{font-size:14px;font-weight:650}
+.run-transcript .transcript-route .arrow{color:var(--muted);font-weight:500}
+.run-transcript .transcript-route .alias{margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--panel2);color:var(--muted);
+  font-size:11px;font-weight:500;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;display:inline-block;max-width:18ch;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;line-height:1.5}
+.run-transcript time{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.run-transcript .transcript-state{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.run-transcript .transcript-state[data-tone]::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.run-transcript .transcript-state[data-tone=warn]{color:var(--noncausal);font-weight:600}
+.run-transcript .transcript-state[data-tone=danger]{color:var(--danger);font-weight:600}
+.run-transcript .transcript-state[data-tone=ok]{color:var(--muted)}
+.run-transcript .transcript-state[data-tone=ok]::before{background:var(--causal)}
+.run-transcript .transcript-body,.run-transcript .hook-body{margin:3px 0 0;white-space:pre-wrap;font-size:14px;line-height:1.6;color:var(--text)}
+.run-transcript .transcript-row:not(.is-open) .transcript-body{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden}
+.run-transcript .transcript-row[data-role=user] .transcript-body{padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--selected) 10%,var(--panel2))}
+.run-transcript .transcript-row .transcript-note{margin:4px 0 0;padding:6px 10px;font-size:13px;color:var(--muted)}
+.run-transcript .transcript-row .transcript-note::before{display:none}
+.run-transcript .transcript-more{justify-self:start;min-height:0;margin-top:4px;padding:0;border:0;background:none;color:var(--selected);font-size:13px;font-weight:600}
+.run-transcript .transcript-more:hover{background:none;text-decoration:underline}
+.run-transcript .transcript-control{min-height:32px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text)}
+.run-transcript>.transcript-control{display:block;margin:0 auto 14px}
 .run-transcript button,.run-transcript summary{cursor:pointer}
-.run-transcript .transcript-tools{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
-.run-transcript .transcript-evidence{margin:9px 0 0;color:var(--muted);font-size:12px}
+.run-transcript>details{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:10px 14px}
+.run-transcript>details>summary{font-size:13px;font-weight:600;color:var(--muted)}
+.run-transcript>details[open]>summary{margin-bottom:8px}
+.run-transcript>details .transcript-list{border:0;margin:0;padding:0}
+.run-transcript .transcript-evidence{margin:8px 0 0;color:var(--muted);font-size:12px}
+.run-transcript .transcript-evidence>summary{font-weight:600}
 .run-transcript .transcript-evidence p,.run-transcript .transcript-evidence ul{margin:6px 0}
+.run-transcript .transcript-evidence .transcript-body{font-size:13px;-webkit-line-clamp:none;display:block}
+.run-transcript .transcript-empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
 """.strip()
 
 
@@ -68,15 +112,31 @@ const tools = make('div', '', 'transcript-tools');
 const primaryMore = button('Show more messages', () => { primaryLimit += batchSize; showPrimary(); });
 const advancedMore = button('Show more handoffs', () => { advancedLimit += batchSize; showAdvanced(); });
 tools.append(pairLabel, pair);
-primaryView.append(make('h1','Agent conversations'), primaryStatus, transcript, primaryMore, hookDetails);
-advancedView.append(make('h2','Handoff evidence'), tools, advancedStatus, evidence, advancedMore);
+// Reading aids for the transcript: a summary, a text filter and a thread filter.
+const summary = make('p', '', 'transcript-summary');
+const search = make('input'); search.type = 'search'; search.placeholder = 'Search messages';
+search.setAttribute('aria-label', 'Search messages');
+const searchWrap = make('div', '', 'transcript-search'); searchWrap.append(search);
+const thread = make('select', '', 'transcript-control'); thread.setAttribute('aria-label', 'Conversation');
+const primaryTools = make('div', '', 'transcript-tools'); primaryTools.append(searchWrap, thread);
+const primaryTitle = make('div'); primaryTitle.append(make('h1', 'Agent conversations'), summary);
+const primaryHead = make('div', '', 'transcript-head'); primaryHead.append(primaryTitle, primaryTools);
+const noMatch = make('p', 'No messages match this filter.', 'transcript-empty'); noMatch.hidden = true;
+const advancedTitle = make('div');
+advancedTitle.append(make('h2', 'Handoff evidence'),
+  make('p', 'Each handoff with the send, receive and source records behind it.', 'transcript-summary'));
+const advancedHead = make('div', '', 'transcript-head'); advancedHead.append(advancedTitle, tools);
+primaryView.append(primaryHead, primaryStatus, transcript, noMatch, primaryMore, hookDetails);
+advancedView.append(advancedHead, advancedStatus, evidence, advancedMore);
 primary.append(primaryView); advanced.append(advancedView);
+search.addEventListener('input', () => { primaryLimit = batchSize; showPrimary(); });
+thread.addEventListener('change', () => { primaryLimit = batchSize; showPrimary(); });
 let primaryLimit = batchSize, advancedLimit = batchSize;
 let currentTab = 'graph', lastRun = '', shownPrimary = '', shownAdvanced = '', shownOptions = '';
 let timer = null, lastRequest = 0, refreshing = false, rerender = false;
 let snapshot = {rows:[]}, turns = [], withheldTurns = false;
 let hookRows = [], hookLimit = batchSize, claudeNotice = '';
-const expanded = new Set();
+const expanded = new Set(), openBodies = new Set();
 const rowKeys = new WeakMap();
 const rowFingerprints = new WeakMap();
 
@@ -146,27 +206,112 @@ function describe(row) {
   return 'No readable body was included in this record.';
 }
 
+const avatarColors = ['--node-agent','--node-process','--node-file','--node-network','--node-tool','--node-model'];
+function hashText(text) {
+  let hash = 0;
+  for (const char of String(text)) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
+  return hash;
+}
+// A label is the agent name, optionally followed by a bracketed alias that
+// tells same-named agents apart. The alias stays visible but de-emphasized.
+function splitLabel(label) {
+  const match = /^(.*\S) \[([^\]]+)\]$/.exec(label || '');
+  return match ? {name:match[1], alias:match[2]} : {name:label || '', alias:''};
+}
+// Show the shortest trailing part of an alias that still tells agents with
+// the same name apart; the full alias stays available as a tooltip.
+let aliasesByName = new Map(), aliasSignature = '';
+function indexAliases(rows) {
+  aliasesByName = new Map();
+  for (const row of rows) for (const label of [row.fromLabel, row.toLabel]) {
+    const {name, alias} = splitLabel(label);
+    if (!alias) continue;
+    if (!aliasesByName.has(name)) aliasesByName.set(name, new Set());
+    aliasesByName.get(name).add(alias);
+  }
+  aliasSignature = JSON.stringify([...aliasesByName].map(([name, set]) => [name, [...set].sort()]));
+}
+function shortAlias(name, alias) {
+  const parts = alias.split(/(?<=[:/])/);
+  const others = [...(aliasesByName.get(name) || [])].filter(other => other !== alias);
+  for (let take = 1; take < parts.length; take += 1) {
+    const tail = parts.slice(-take).join('');
+    if (others.every(other => !other.endsWith(tail))) return '…' + tail;
+  }
+  return alias;
+}
+function participant(label) {
+  const {name, alias} = splitLabel(label);
+  const span = make('span', name, 'who');
+  if (alias) {
+    const tag = make('span', shortAlias(name, alias), 'alias');
+    tag.title = alias;
+    span.append(' ', tag);
+  }
+  return span;
+}
+function initials(label) {
+  const words = splitLabel(label).name.replace(/[^\p{L}\p{N} ]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '?';
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0][0]).toUpperCase();
+}
+function rowTone(row) {
+  if (row.turn) return '';
+  if (row.bodyConflict || row.state === 'failed') return 'danger';
+  if (row.routingOnly || row.taskRecordOnly || row.unlinkedReceipt || row.state === 'missing' || row.state === 'unknown') return 'warn';
+  return 'ok';
+}
+function needsAttention(row) {
+  return !row.turn && (rowTone(row) === 'danger' || row.state === 'missing');
+}
+
 function card(row, showEvidence) {
   const item = make('article', '', 'transcript-row');
   rowKeys.set(item, row.key);
   item.dataset.messageKind = row.hook ? 'hook' : row.turn ? 'turn' : 'handoff';
+  if (row.role) item.dataset.role = row.role;
+  const speaker = row.role === 'user' ? 'User' : row.fromLabel;
+  const avatar = make('span', row.hook ? '•' : initials(speaker), 'transcript-avatar');
+  avatar.setAttribute('aria-hidden', 'true');
+  if (row.role !== 'user' && !row.hook)
+    avatar.style.setProperty('--avatar', 'var(' + avatarColors[hashText(splitLabel(speaker).name) % avatarColors.length] + ')');
+  item.append(avatar);
   const meta = make('div', '', 'transcript-meta');
-  meta.append(make('strong', [row.fromLabel,row.toLabel].filter(Boolean).join(' → ')));
-  if (row.partial) meta.append(make('span', 'Partial text', 'transcript-state'));
-  if (row.qualification) meta.append(make('span', row.qualification, 'transcript-state'));
+  const route = make('strong', '', 'transcript-route');
+  route.append(participant(row.fromLabel));
+  if (row.toLabel) route.append(make('span', ' → ', 'arrow'), participant(row.toLabel));
+  meta.append(route);
   if (row.at) {
     const time = make('time', Number.isFinite(row.epoch) ? dateFormat.format(row.epoch) : row.at);
     time.dateTime = row.at; time.title = row.at; meta.append(time);
   }
+  if (row.partial) meta.append(make('span', 'Partial text', 'transcript-state'));
+  if (row.qualification) meta.append(make('span', row.qualification, 'transcript-state'));
   if (!row.turn) {
     const state = row.routingOnly ? 'Routing copy · authored link unverified'
       : row.taskRecordOnly ? 'Task record · dispatch link unverified'
       : row.unlinkedReceipt ? 'Receive record · send link unverified'
       : statuses[row.state];
-    meta.append(make('span', state, 'transcript-state'));
+    const pill = make('span', state, 'transcript-state');
+    if (rowTone(row)) pill.dataset.tone = rowTone(row);
+    meta.append(pill);
   }
   item.append(meta);
-  if (row.body && (!row.routingOnly || showEvidence)) item.append(make('p', row.body, row.hook ? 'hook-body' : 'transcript-body'));
+  if (row.body && (!row.routingOnly || showEvidence)) {
+    const body = make('p', row.body, row.hook ? 'hook-body' : 'transcript-body');
+    item.append(body);
+    if (!row.hook) {
+      const more = make('button', 'Show more', 'transcript-more');
+      more.type = 'button'; more.hidden = true;
+      more.addEventListener('click', () => {
+        const open = item.classList.toggle('is-open');
+        more.textContent = open ? 'Show less' : 'Show more';
+        if (open) openBodies.add(row.key); else openBodies.delete(row.key);
+      });
+      if (openBodies.has(row.key)) { item.classList.add('is-open'); more.textContent = 'Show less'; }
+      item.append(more);
+    }
+  }
   else if (!row.turn && !row.routingOnly) item.append(make('p', describe(row), 'transcript-note'));
   if (!showEvidence) return item;
 
@@ -200,7 +345,7 @@ function card(row, showEvidence) {
 function renderCards(container, rows, showEvidence) {
   const existing = new Map([...container.children].map(item => [rowKeys.get(item), item]));
   const items = rows.map(row => {
-    const fingerprint = JSON.stringify(row);
+    const fingerprint = JSON.stringify(row) + aliasSignature;
     const old = existing.get(row.key);
     if (old && rowFingerprints.get(old) === fingerprint) return old;
     const item = card(row, showEvidence);
@@ -214,7 +359,25 @@ function renderCards(container, rows, showEvidence) {
     if (item === next) next = next.nextElementSibling;
     else container.insertBefore(item, next);
   }
+  // Consecutive messages on the same route read as one block in the transcript.
+  rows.forEach((row, index) => {
+    const previous = rows[index - 1];
+    items[index].classList.toggle('is-continued', Boolean(!showEvidence && previous && !row.hook && !previous.hook
+      && previous.fromLabel === row.fromLabel && previous.toLabel === row.toLabel && previous.role === row.role
+      && previous.turn === row.turn && previous.thread === row.thread && previous.state === row.state
+      && Number.isFinite(row.epoch) && Number.isFinite(previous.epoch) && row.epoch - previous.epoch < 5 * 60 * 1000));
+  });
+  measureBodies(items);
   return items;
+}
+function measureBodies(items) {
+  requestAnimationFrame(() => {
+    for (const item of items) {
+      const body = item.querySelector(':scope > .transcript-body'), more = item.querySelector(':scope > .transcript-more');
+      if (!body || !more || !item.isConnected) continue;
+      more.hidden = !item.classList.contains('is-open') && body.scrollHeight <= body.clientHeight + 2;
+    }
+  });
 }
 
 function showHooks() {
@@ -245,17 +408,54 @@ function observedHooks(entries) {
   return [...rows.values()].sort(compareConversationRows);
 }
 
+function threadOf(row) {
+  if (row.pair) return {key:row.pair, label:[row.fromLabel, row.toLabel].sort().join(' ↔ ')};
+  const agent = row.role === 'user' ? row.toLabel : row.fromLabel;
+  return {key:JSON.stringify(['turn', row.thread]), label:'User ↔ ' + agent};
+}
+function updateThreads(rows) {
+  const options = new Map();
+  for (const row of rows) { const {key, label} = threadOf(row); if (!options.has(key)) options.set(key, label); }
+  const signature = JSON.stringify([...options]);
+  if (signature === thread.dataset.signature) return;
+  thread.dataset.signature = signature;
+  const picked = thread.value, all = make('option', 'All conversations');
+  all.value = '';
+  thread.replaceChildren(all, ...[...options].sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => {
+    const option = make('option', label); option.value = value; return option;
+  }));
+  thread.value = options.has(picked) ? picked : '';
+  thread.hidden = options.size < 2;
+}
+function updateSummary(rows) {
+  const people = new Set();
+  for (const row of rows) for (const label of [row.fromLabel, row.toLabel]) if (label) people.add(label);
+  const attention = rows.filter(needsAttention).length;
+  summary.replaceChildren(rows.length + (rows.length === 1 ? ' message' : ' messages')
+    + ' · ' + people.size + (people.size === 1 ? ' participant' : ' participants'));
+  if (attention) summary.append(' · ', make('span', attention + ' need' + (attention === 1 ? 's' : '') + ' attention', 'attention'));
+  summary.hidden = !rows.length;
+  primaryTools.hidden = !rows.length;
+}
+
 function showPrimary() {
   const peerRowCount = snapshot.rows.filter(row => !row.routingOnly && !row.taskRecordOnly).length;
-  const rows = [...turns, ...snapshot.rows].sort(compareConversationRows);
-  const signature = JSON.stringify([rows, primaryLimit, snapshot.finished,
+  const allRows = [...turns, ...snapshot.rows].sort(compareConversationRows);
+  updateThreads(allRows);
+  const query = search.value.trim().toLocaleLowerCase(), selected = thread.value;
+  const rows = allRows.filter(row => (!selected || threadOf(row).key === selected)
+    && (!query || [row.body, row.fromLabel, row.toLabel].some(text => String(text || '').toLocaleLowerCase().includes(query))));
+  const signature = JSON.stringify([rows, primaryLimit, snapshot.finished, query, selected,
     snapshot.awaitingFinal, snapshot.scanComplete, withheldTurns, snapshot.mixedCodex, claudeNotice, hookRows.length]);
   if (signature === shownPrimary) return;
   shownPrimary = signature;
+  updateSummary(allRows);
+  indexAliases(allRows);
+  noMatch.hidden = Boolean(rows.length || !allRows.length);
   primaryStatus.textContent = snapshot.awaitingFinal ? 'The final conversation snapshot is still syncing.'
-    : !rows.length && !snapshot.finished ? 'Waiting for recorded conversation messages.'
+    : !allRows.length && !snapshot.finished ? 'Waiting for recorded conversation messages.'
     : !snapshot.scanComplete ? 'Some communication records may be missing from this snapshot.'
-    : !rows.length ? 'No published chat messages or handoffs. Agent and model history is available in Advanced.'
+    : !allRows.length ? 'No published chat messages or handoffs. Agent and model history is available in Advanced.'
     : !peerRowCount && turns.length && turns.every(row => row.role === 'user')
       ? (hookRows.length ? 'Prompt recorded. Additional observations appear below.'
         : 'Prompt recorded. No assistant reply is available in this snapshot.')
@@ -300,6 +500,7 @@ function showAdvanced() {
     if (item.querySelector('details')?.open) expanded.add(key);
     else expanded.delete(key);
   }
+  indexAliases(snapshot.rows);
   const cards = renderCards(evidence, rows.slice(-advancedLimit), true);
   if (focusedKey && focused !== document.activeElement) {
     const match = cards.find(item => rowKeys.get(item) === focusedKey);
@@ -370,6 +571,7 @@ function refresh() {
 window.addEventListener('execweave:dashboard-tab', event => {
   currentTab = event.detail.tab;
   refresh();
+  if (currentTab === 'conversations') measureBodies([...transcript.children]);
 });
 window.addEventListener('execweave:conversation-sync', stage);
 const previous = window.__execweaveDashboard || {};

@@ -64,8 +64,8 @@ def load(page, *, expand_delivery=True):
         }
     ]
     page.set_content(render_static_dashboard_html(graph, conversation_entries=entries))
-    page.get_by_role("tab", name="Advanced", exact=True).click()
-    page.get_by_role("tab", name="Run evidence", exact=True).click()
+    # Delivery checks and the run assessment are shown in Run overview.
+    page.get_by_role("tab", name="Run overview", exact=True).click()
     if expand_delivery:
         page.locator("#execweave-delivery-summary").click()
     return graph
@@ -292,7 +292,6 @@ def test_dialog_reading_is_not_replaced_by_delivery_updates(page, tmp_path):
     page.evaluate(
         "window.__execweaveAgentPanel.render(window.__execweaveCore.getDisplayGraph().nodes.find(n=>n.id==='a'))"
     )
-    page.get_by_role("tab", name="Selection evidence", exact=True).click()
     page.get_by_role("button", name="Browse observed history", exact=True).click()
     # Use the history dialog's actual disclosure elements rather than its summary cards.
     dialog = page.locator("dialog").filter(has=page.get_by_text("Observed history · A", exact=True))
@@ -313,11 +312,7 @@ def test_delivery_summary_keeps_agent_content_above_the_fold(page, tmp_path):
     assert summary.is_visible()
     assert "Export failed".lower() in summary.inner_text().lower()
     assert not page.locator("#execweave-delivery-status details").evaluate("n=>n.open")
-    page.get_by_role("tab", name="Execution graph", exact=True).click()
     assert page.locator("#details").bounding_box()["y"] < 750
-    assert not summary.is_visible()
-    page.get_by_role("tab", name="Advanced", exact=True).click()
-    page.get_by_role("tab", name="Run evidence", exact=True).click()
     summary.click()
     assert page.get_by_role("button", name="Verify exported run folder", exact=True).is_visible()
 

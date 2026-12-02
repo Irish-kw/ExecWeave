@@ -20,9 +20,9 @@ execweave view ./my-run/graph.json --open --output ./my-run/reopened.html
 
 Use a fresh directory for `--output-dir`. Without that option, a live run defaults to `.execweave/runs/<run-id>/` under the watch root. The run also contains `viewer.html`, which opens directly without a live server.
 
-In an interactive terminal, `live --open` shows the pairing code before starting the command. Submit the code in the browser to start capture. If the tab does not open, use the localhost URL printed in the terminal. Press Ctrl+C to cancel startup.
+In an interactive terminal, `live` shows the pairing code and waits before starting the command, for every provider. Submit the code in the browser to start capture; the browser then opens the Dashboard. With `--open` the pairing page opens automatically. Without it, or if the tab does not open, use the localhost URL printed in the terminal. Press Ctrl+C to cancel startup. Redirected or non-interactive runs start immediately.
 
-Open **Advanced → Run evidence** to check the run assessment and observation gaps. The [Live Graph guide](https://github.com/Irish-kw/ExecWeave/blob/main/docs/live-graph.md) explains live updates and artifact finalization.
+Open **Run overview** to check the run assessment, delivery checks and observation gaps, then return to **Execution graph** to inspect the relevant agent, conversation, or handoff. The [Live Graph guide](https://github.com/Irish-kw/ExecWeave/blob/main/docs/live-graph.md) explains live updates and artifact finalization.
 
 ### OpenCode on Windows
 
@@ -37,9 +37,15 @@ python -m execweave live --open --output-dir "$run" -- opencode
 
 The dashboard is designed to keep large, multi-agent runs inspectable without changing the underlying evidence.
 
-- **Execution graph:** agents, processes, files, network endpoints, tools, model/runtime entities, and supported relations.
-- **Agent conversations:** read the published prompts, replies, and inter-agent messages for the run. Encrypted routes and records with no captured body are labeled as such.
-- **Advanced** opens to **Filters**. Search the graph, change its view, or select an activity log category there. **Agent history** opens a recorded thread. **Run evidence** contains run assessment, export verification, and investigation tools. **Handoff evidence** lets you look up a message by agent pair and open its source event. Select a graph node, edge, or log row and choose **Inspect in Advanced** to open its **Selection evidence** directly.
+The Dashboard has four tabs:
+
+- **Execution graph:** agents, processes, files, network endpoints, tools, model/runtime entities, and supported relations, with the graph toolbar, handoff alerts, live logs, and search. The side panel shows the latest activity (time and transition) until you select a node, edge, or log row; it then shows that item, such as one conversation round or one tool call. Selecting a Raw JSON log row shows that event's JSON.
+- **Agent conversations:** the published prompts, replies, and inter-agent messages as one readable thread. Search messages, filter to one conversation, and expand long messages. Consecutive messages on the same route are grouped, and only handoffs that need attention are highlighted. Encrypted routes and records with no captured body are labeled as such.
+- **Run overview:** the run assessment (execution, task verification, observation completeness, recorded content), delivery checks for the exported run folder, and **Start with roles** for browsing recorded roles, calls, handoffs, and artifacts. **Show on graph** returns to the selected role in the graph.
+- **Advanced:** **Agent history** opens one agent's recorded history independent of the graph selection. **Handoff evidence** lists each handoff by agent pair with its send, receive, and source records.
+
+Across the tabs, the Dashboard also provides:
+
 - **Conversation rounds:** recent and historical rounds remain associated with the correct agent instead of being overwritten by later messages.
 - **Node details:** inspect process identity, file history, network endpoints, tools, and provider conversation content.
 - **Stable live updates:** the dashboard updates in place instead of replacing the whole document when a run changes state.

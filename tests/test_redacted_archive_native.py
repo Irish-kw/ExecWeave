@@ -70,6 +70,7 @@ def test_native_selected_redacted_folder_verifies_lineage(native_page, tmp_path,
         url = f"http://127.0.0.1:{server.server_port}/viewer.html"
     try:
         page.goto(url)
+        page.get_by_role("tab", name="Run overview", exact=True).click()
         page.locator("#execweave-delivery-summary").click()
         assert page.evaluate("!!globalThis.crypto?.subtle")
         with page.expect_file_chooser() as chooser:
