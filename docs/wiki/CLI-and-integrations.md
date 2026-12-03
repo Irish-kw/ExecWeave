@@ -25,9 +25,9 @@ Put ExecWeave options before `--`. Everything after it is the command and argume
 
 | Mode | During the run | After the command exits |
 | --- | --- | --- |
-| `live` | Serves the live Dashboard on localhost. `--open` opens it in the browser. | Saves the graph and an offline `viewer.html`. |
+| `live` | Serves the live Dashboard on localhost. In an interactive terminal the command starts after the browser pairing code is submitted. `--open` opens the pairing page in the browser. | Saves the graph and an offline `viewer.html`. |
 | `record` | Collects the run without serving a live Dashboard. | Saves the graph and `viewer.html`. `--open` opens the saved viewer. |
-| `top` | Shows a live Dashboard in a separate terminal window. The original terminal remains available for the running command. `--open` also opens the browser Dashboard. | Saves run artifacts through the same live session. |
+| `top` | Shows a live Dashboard in a separate terminal window. The original terminal remains available for the running command. `--open` also opens the browser Dashboard and, in an interactive terminal, starts the command after the pairing code is submitted. | Saves run artifacts through the same live session. |
 
 `execweave doctor` reports which collectors are available on this machine.
 
@@ -41,7 +41,7 @@ execweave hooks install claude
 execweave hooks status claude
 ```
 
-Use the provider name you need: `claude`, `codex`, `antigravity`, `cursor`, or `opencode`. Install the hook as your regular user. `live` checks configuration without modifying it. A configured hook establishes readiness, and specialized events must still arrive to appear in a run.
+Use the provider name you need: `claude`, `codex`, `antigravity`, `cursor`, or `opencode`. Install the hook as your regular user, without `sudo`. `live` only checks hook configuration; it never installs or rewrites it. The provider may still ask you to approve the integration. A configured hook establishes readiness, and specialized events must still arrive to appear in a run.
 
 If the provider CLI works but hook status reports `bootstrap_failed`, check the reported configuration path and its syntax. For Claude Code this includes making sure its settings file contains valid JSON. Live collection can continue with OS runtime evidence when provider instrumentation is unavailable.
 

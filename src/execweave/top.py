@@ -22,6 +22,7 @@ import psutil
 
 from .collector import infer_agent_name
 from .live import LiveResult, run_live
+from .live_core import interactive_terminal, pairing_instructions
 
 
 _ATTACH_TOKEN_PREFIX = "execweave-top-"
@@ -571,9 +572,15 @@ def run_top(
         access["token"] = token
         maybe_start_dashboard()
 
+    # The browser pairing code is printed only with --open. The provider then
+    # waits for it, so an interactive provider cannot clear the code first.
+    wait_for_browser_pairing = open_browser and interactive_terminal()
+
     def announce_pairing_code(code: str) -> None:
         if open_browser:
             print(f"ExecWeave pairing code: {code}", file=sys.stderr, flush=True)
+            if wait_for_browser_pairing:
+                print(pairing_instructions(browser_opened=True), file=sys.stderr, flush=True)
 
     try:
         return run_live(
@@ -585,6 +592,7 @@ def run_top(
             collect_network=collect_network,
             port=port,
             open_browser=open_browser,
+            wait_for_browser_pairing=wait_for_browser_pairing,
             linger_seconds=max(linger_seconds, refresh_seconds * 2),
             content_capture=content_capture,
             announce=announce,

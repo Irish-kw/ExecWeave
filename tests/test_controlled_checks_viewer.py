@@ -54,6 +54,8 @@ def load(page, tmp_path, *, native=False):
         page.set_content(document)
         bridge(page)
     page.evaluate("window.__execweaveCore.selectNode('agent:1')")
+    # Signed fixed checks are part of the run assessment in Run overview.
+    page.get_by_role("tab", name="Run overview", exact=True).click()
     page.get_by_role("button", name="Review signed fixed checks", exact=True).click()
     return values
 

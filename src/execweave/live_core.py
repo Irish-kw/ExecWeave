@@ -80,15 +80,55 @@ def _inject_live_auth(html: str) -> str:
     )
 
 
-_PAIRING_HTML = """<!doctype html>
-<meta charset="utf-8">
-<meta name="referrer" content="no-referrer">
-<title>ExecWeave live pairing</title>
-<style>body{font:16px system-ui;max-width:34rem;margin:12vh auto;padding:2rem}input,button{font:inherit;padding:.6rem}input{width:100%;box-sizing:border-box;margin:.5rem 0 1rem}</style>
-<h1>ExecWeave live pairing</h1>
-<p>Enter the one-time pairing code shown in the terminal. The evidence credential is never placed in the URL.</p>
-<form method="post" action="/pair"><label>Pairing code<input name="code" autocomplete="off" required></label><button type="submit">Open live graph</button></form>
-"""
+_PAIRING_STYLE = """
+:root{color-scheme:dark;--bg:#0a0f16;--panel:#101722;--panel2:#151f2c;--text:#edf2f7;--muted:#8fa0b5;--border:#263446;
+--accent:#75b8ff;--on-accent:#06121f;--danger:#ff7b86}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#eef3f8;--panel:#fff;--panel2:#f6f9fc;--text:#172033;
+--muted:#66758a;--border:#d5dee8;--accent:#2563eb;--on-accent:#fff;--danger:#c2414f}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text);
+font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(420px,100%);padding:32px;border:1px solid var(--border);border-radius:16px;background:var(--panel);
+box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;font-weight:700}
+.mark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;border:1px solid var(--border);background:var(--panel2)}
+h1{margin:0 0 8px;font-size:20px;letter-spacing:-.01em}
+p{margin:0 0 20px;color:var(--muted)}
+label{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--muted)}
+input{width:100%;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:var(--panel2);color:var(--text);
+font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+button{width:100%;height:44px;margin-top:16px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+.error{margin:0 0 16px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--danger) 50%,var(--border));border-radius:10px;
+background:color-mix(in srgb,var(--danger) 12%,var(--panel));color:var(--text);font-size:13px}
+.note{margin:16px 0 0;font-size:12px}
+""".strip()
+
+
+def _pairing_page(error: str = "") -> str:
+    notice = f'<p class="error" role="alert">{error}</p>' if error else ""
+    return (
+        '<!doctype html>\n<html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="referrer" content="no-referrer"><title>ExecWeave live pairing</title>'
+        f"<style>{_PAIRING_STYLE}</style><main>"
+        '<div class="brand"><span class="mark">E</span>ExecWeave</div>'
+        "<h1>Pair this browser</h1>"
+        "<p>Enter the one-time pairing code shown in the terminal. The command starts after "
+        "pairing, and the live Dashboard opens here.</p>"
+        f"{notice}"
+        '<form method="post" action="/pair"><label for="code">Pairing code</label>'
+        '<input id="code" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus>'
+        '<button type="submit">Open live graph</button></form>'
+        '<p class="note">The evidence credential is never placed in the URL.</p></main></html>'
+    )
+
+
+_PAIRING_HTML = _pairing_page()
+_PAIRING_REJECTED_HTML = _pairing_page(
+    "That code was not accepted. Each code works once; use the code shown in the terminal."
+)
 
 
 class _PairingGate:
@@ -109,6 +149,26 @@ class _PairingGate:
         # A timed wait lets Ctrl+C interrupt startup on Windows.
         while not self._paired.wait(timeout=0.2):
             pass
+
+
+def interactive_terminal() -> bool:
+    """Whether a provider started now could take over the user's terminal."""
+    return all(
+        stream is not None and stream.isatty()
+        for stream in (sys.stdin, sys.stdout)
+    )
+
+
+def pairing_instructions(*, browser_opened: bool) -> str:
+    if browser_opened:
+        return (
+            "Enter the pairing code in the browser to start the command. "
+            "If the browser tab does not open, use the URL above. Press Ctrl+C to cancel."
+        )
+    return (
+        "Open the URL above in a browser and enter the pairing code to start the command. "
+        "Press Ctrl+C to cancel."
+    )
 
 
 def _open_pairing_browser(url: str) -> None:
@@ -734,7 +794,7 @@ def _handler_factory(
             except UnicodeDecodeError:
                 values = []
             if len(values) != 1 or not pairing.consume(values[0]):
-                self._send(b"Pairing code rejected", "text/plain; charset=utf-8", 403)
+                self._send(_PAIRING_REJECTED_HTML.encode("utf-8"), "text/html; charset=utf-8", 403)
                 return
             self._send(
                 b"",
@@ -910,9 +970,12 @@ def run_live(
             if open_browser:
                 if wait_for_browser_pairing:
                     _open_pairing_browser(live_url)
-                    pairing_gate.wait_for_pairing()
                 else:
                     webbrowser.open(live_url)
+            # An interactive provider usually takes over the terminal and hides
+            # the pairing code, so it starts only after the browser has paired.
+            if wait_for_browser_pairing:
+                pairing_gate.wait_for_pairing()
         except KeyboardInterrupt as exc:
             record_finalization(run_dir, state="failed", error=exc)
             raise

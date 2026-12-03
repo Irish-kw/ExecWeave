@@ -66,6 +66,7 @@ def test_js_archive_verifier_rejects_changed_lineage(tmp_path):
 def test_delivery_panel_discloses_verified_derivative_lineage_component(tmp_path, browser_page):
     _source, derived, graph = derivative(tmp_path)
     browser_page.set_content((derived / "viewer.html").read_text(encoding="utf-8"))
+    browser_page.get_by_role("tab", name="Run overview", exact=True).click()
     policy_sha = graph["redacted_derivative"]["policy_sha256"]
     # UI-only bridge: native File/WebCrypto verification is covered by the Node
     # verifier above and a separate native end-to-end journey.

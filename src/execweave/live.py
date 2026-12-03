@@ -148,11 +148,21 @@ def _handler_factory(state, token: str, pairing=None):
                               and self.headers.get("X-ExecWeave-View") == "dashboard"
                               and hasattr(state, "dashboard_conversation_index"))
             if dashboard_view:
-                detailed = _core.parse_qs(parsed.query).get("investigation") == ["1"]
-                payload = state.dashboard_conversation_index(run_root, include_investigation=detailed)
-                self._send(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                           "application/json; charset=utf-8")
-                return
+                # A materialized conversations.json stays authoritative, exactly
+                # as for other clients; the Dashboard only adds its transcript turns.
+                payload = None
+                if target.is_file():
+                    try:
+                        payload = state.dashboard_conversation_file(run_root, target)
+                    except (OSError, ValueError):
+                        payload = None
+                if payload is None and not target.is_file():
+                    detailed = _core.parse_qs(parsed.query).get("investigation") == ["1"]
+                    payload = state.dashboard_conversation_index(run_root, include_investigation=detailed)
+                if payload is not None:
+                    self._send(json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                               "application/json; charset=utf-8")
+                    return
             if not target.is_file():
                 payload = (
                     self._live_conversation_index(include_investigation=_core.parse_qs(parsed.query).get("investigation") == ["1"])
@@ -383,6 +393,14 @@ class _LiveState(_BaseLiveState):
             graph = self._raw_graph_locked()
         return conversation_index_payload(graph, run_root, investigation_cache=self._investigation_cache,
                                           include_investigation=include_investigation)
+
+    def dashboard_conversation_file(self, run_root: Path, target: Path) -> dict[str, object] | None:
+        payload = json.loads(target.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or not isinstance(payload.get("entries"), list):
+            return None
+        with self._lock:
+            graph = self._raw_graph_locked()
+        return {**payload, "entries": dashboard_conversation_entries(graph, run_root, payload["entries"])}
 
     def dashboard_conversation_index(self, run_root: Path, *, include_investigation: bool = False):
         with self._lock:

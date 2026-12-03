@@ -1,42 +1,5 @@
 # ExecWeave
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="ExecWeave Live-Dashboard" width="100%">
-</p>
-
-## Installation
-
-```bash
-python -m pip install -U execweave
-```
-
-## Schnellstart
-
-Führen Sie eine der Zeilen aus. `--` trennt die ExecWeave-Optionen vom gestarteten Befehl.
-
-```bash
-execweave live --open -- claude
-execweave live --open -- codex
-execweave live --open -- agy
-execweave live --open -- cursor
-execweave live --open -- opencode
-execweave live --open -- ollama serve
-execweave record --open -- codex
-execweave top -- codex
-```
-
-ExecWeave ist ein local-first Observability-Projekt für KI-Agenten und KI-gestützte Entwicklungswerkzeuge. Es verbindet Provider-Semantik mit Betriebssystem-Runtime-Evidence in einem interaktiven Execution Graph und hält die unterschiedlichen Evidenzebenen ausdrücklich getrennt.
-
-**In Multi-Rollen-Agentenabläufen markiert ExecWeave automatisch aufgezeichnete Übergaben, bei denen zu einem Sendeereignis kein passendes Empfangsereignis beobachtet wurde. Es benennt Absender und Empfänger und hält `message_receive_not_observed` in `graph.json` fest. Das ist eine Beobachtungslücke, kein Beweis für eine fehlgeschlagene Zustellung.**
-
-Die ersten fünf Zeilen starten Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor und OpenCode. `ollama serve` startet einen lokalen Ollama-Server, an den Sie aus einem zweiten Terminal Anfragen senden können.
-
-| Modus | Wann und wo Sie den Lauf sehen |
-| --- | --- |
-| `live` | Während des Laufs im Browser verfolgen. `--open` öffnet das Live-Dashboard automatisch. |
-| `record` | Während des Laufs aufzeichnen und anschließend die gespeicherte `viewer.html` ansehen. `--open` öffnet sie nach Ende des Befehls. |
-| `top` | Den Lauf live in einem separaten Terminalfenster verfolgen. Das ursprüngliche Terminal bleibt für die Interaktion mit Codex verfügbar. `--open` öffnet zusätzlich den Browser. |
-
 <!-- i18n-nav:start -->
 <p align="center">
   <a href="README.md">English</a> |
@@ -56,6 +19,45 @@ Die ersten fünf Zeilen starten Claude Code, OpenAI Codex, Google Antigravity (`
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
 </p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Irish-kw/ExecWeave/main/docs/assets/codex.gif" alt="ExecWeave Live-Dashboard" width="100%">
+</p>
+
+## Installation
+
+```bash
+python -m pip install -U execweave
+```
+
+**In Multi-Rollen-Agentenabläufen markiert ExecWeave automatisch aufgezeichnete Übergaben, bei denen zu einem Sendeereignis kein passendes Empfangsereignis beobachtet wurde. Es benennt Absender und Empfänger und hält `message_receive_not_observed` in `graph.json` fest. Das ist eine Beobachtungslücke, kein Beweis für eine fehlgeschlagene Zustellung.**
+
+## Schnellstart
+
+Führen Sie eine der Zeilen aus. `--` trennt die ExecWeave-Optionen vom gestarteten Befehl.
+
+```bash
+execweave live --open -- claude
+execweave live --open -- codex
+execweave live --open -- agy
+execweave live --open -- cursor
+execweave live --open -- opencode
+execweave live --open -- ollama serve
+execweave record --open -- codex
+execweave top -- codex
+```
+
+ExecWeave ist ein local-first Observability-Projekt für KI-Agenten und KI-gestützte Entwicklungswerkzeuge. Es verbindet Provider-Semantik mit Betriebssystem-Runtime-Evidence in einem interaktiven Execution Graph und hält die unterschiedlichen Evidenzebenen ausdrücklich getrennt.
+
+Die ersten fünf Zeilen starten Claude Code, OpenAI Codex, Google Antigravity (`agy`), Cursor und OpenCode. `ollama serve` startet einen lokalen Ollama-Server, an den Sie aus einem zweiten Terminal Anfragen senden können.
+
+In einem interaktiven Terminal zeigt `live` einen einmaligen Pairing-Code an und startet den Befehl erst, nachdem Sie ihn im Browser eingegeben haben.
+
+| Modus | Wann und wo Sie den Lauf sehen |
+| --- | --- |
+| `live` | Während des Laufs im Browser verfolgen. `--open` öffnet das Live-Dashboard automatisch. |
+| `record` | Während des Laufs aufzeichnen und anschließend die gespeicherte `viewer.html` ansehen. `--open` öffnet sie nach Ende des Befehls. |
+| `top` | Den Lauf live in einem separaten Terminalfenster verfolgen. Das ursprüngliche Terminal bleibt für die Interaktion mit Codex verfügbar. `--open` öffnet zusätzlich den Browser. |
 
 Die integrierte Demo benötigt weder Provider noch Hooks. Öffnen Sie danach `observation-negative/viewer.html`.
 
@@ -79,14 +81,18 @@ Das Live-Dashboard überträgt keine API-Zugangsdaten mehr über `?t=...`. Die a
 
 ## Dokumentation
 
+Ausführliche Anleitungen finden Sie im [ExecWeave-Wiki](https://github.com/Irish-kw/ExecWeave/wiki).
+
+| Anleitung | Themen |
+| --- | --- |
+| [Dashboard](https://github.com/Irish-kw/ExecWeave/wiki/Dashboard) | Dashboard-Tabs, Laufdateien, erneutes Öffnen, GIF-Export |
+| [CLI und Integrationen](https://github.com/Irish-kw/ExecWeave/wiki/CLI-and-integrations) | Provider-Hooks und Freigabe, Ollama, LM Studio, LiteLLM Proxy, Gateways, Framework-Adapter |
+| [Runtime und Evidenz](https://github.com/Irish-kw/ExecWeave/wiki/Runtime-and-evidence) | Evidenzmodell, Beobachtungslücken, `complete_from_source: true`, Datenschutz, Live-Authentifizierung, Linux-Backends |
+
 - [Wiki-Anleitungen](docs/wiki/Home.md)
 - [Live-Dashboard](docs/live-graph.de.md)
 - [Beobachtungsintegrität und Demo](docs/observation-integrity.md)
 - [Integrität von Läufen](docs/run-integrity.de.md)
-
-Weitere lokale Integrationen sind LM Studio und LiteLLM Proxy.
-
-`complete_from_source: true` bedeutet, dass ExecWeave den vollständigen Wert gespeichert hat, den dieser Integration Point geliefert hat. Es bedeutet nicht, dass nicht exponierter Model State oder interne Provider-Daten beobachtet wurden.
 
 ## Lizenz
 

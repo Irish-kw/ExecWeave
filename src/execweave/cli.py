@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -22,6 +21,7 @@ from .graph_ops import (
     write_graph_payload,
 )
 from .live import run_live
+from .live_core import interactive_terminal, pairing_instructions
 from .private_io import private_artifact_path, write_private_json
 from .privacy import add_content_capture_arguments
 from .semantic import merge_semantic_sidecar
@@ -669,22 +669,14 @@ def main(argv: list[str] | None = None) -> int:
         if not command:
             parser.error("execweave live requires a command, e.g. execweave live --open -- claude")
         watch_root = (args.watch_root or Path.cwd()).expanduser().resolve()
-        wait_for_browser_pairing = (
-            args.open_browser
-            and sys.stdin is not None
-            and sys.stdin.isatty()
-            and sys.stdout is not None
-            and sys.stdout.isatty()
-        )
+        # Any interactive provider can clear the terminal, so pairing comes first
+        # whether or not ExecWeave opens the browser itself.
+        wait_for_browser_pairing = interactive_terminal()
 
         def announce_pairing_code(code: str) -> None:
             print(f"ExecWeave pairing code: {code}", flush=True)
             if wait_for_browser_pairing:
-                print(
-                    "Enter the pairing code in the browser to start the command. "
-                    "If the browser tab does not open, use the URL above. Press Ctrl+C to cancel.",
-                    flush=True,
-                )
+                print(pairing_instructions(browser_opened=args.open_browser), flush=True)
 
         try:
             result = run_live(

@@ -65,8 +65,7 @@ def test_native_browser_verifies_selected_archive_and_rejects_later_tampering(na
         url = (tmp_path / "viewer.html").as_uri()
     try:
         page.goto(url)
-        page.get_by_role("tab", name="Advanced", exact=True).click()
-        page.get_by_role("tab", name="Run evidence", exact=True).click()
+        page.get_by_role("tab", name="Run overview", exact=True).click()
         if mode == "http":
             _wait_for_axis_state(page, "[data-axis=synchronization]", "synced")
             assert page.locator("[data-axis=archive]").get_attribute("data-state") == "complete"

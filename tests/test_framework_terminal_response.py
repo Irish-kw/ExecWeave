@@ -76,8 +76,6 @@ def test_terminal_report_exposes_earlier_message_without_replacing_final(tmp_pat
     assert 'PRIVATE_SIBLING_MESSAGE' not in browser_page.locator('.execweave-agent-latest').inner_text()
     assert browser_page.evaluate('window.__execweaveCore.getGraph()') == g
     assert browser_page.evaluate('window.__execweaveStaticConversations') == original['entries']
-    browser_page.get_by_role('tab', name='Advanced', exact=True).click()
-    browser_page.get_by_role("tab", name="Selection evidence", exact=True).click()
     browser_page.get_by_role('button', name='Browse observed history', exact=True).click()
     assert 'UNFINISHED_WORKER_MESSAGE' in browser_page.locator('#execweave-history-list').inner_text()
 
