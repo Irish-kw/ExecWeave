@@ -52,14 +52,7 @@ Across the tabs, the Dashboard also provides:
 - **Large-run folding:** high-cardinality node types can collapse older members while keeping them inspectable.
 - **Selection-focused layout:** selecting an agent or runtime object de-emphasizes unrelated graph traffic.
 
-**Download GIF** saves the graph viewport as it appeared while this Dashboard page
-was open and visible, including labels, folding, camera changes, and elapsed time
-(sampled at up to 10 frames per second). It excludes the inspector and logs. A
-reopened finished run has no recorded screen history and exports a still image.
-Keep the viewport size fixed for a consistent frame; resizing adds padding rather
-than rescaling older frames. Recording stops with an explicit message if the page
-is hidden during a live run, rendering is paused, or the 64 MB recording limit is
-reached; it never substitutes an animation reconstructed from the final graph.
+**Download GIF** (available once the run has finished, in the live Dashboard and in a reopened `viewer.html`) saves a node-by-node topology replay of the graph viewport as `execweave-<session>.gif`. Nodes and edges appear in the order they were first observed. Every frame uses the Dashboard's real node positions, labels, edge paths, folding, theme, and camera, frozen at the moment you click the button, so keep the viewport size fixed and the graph settled before exporting. The GIF excludes the inspector and logs and is not a screen recording of the page. The export reports an error instead of saving a partial file if the graph viewport has no size, graph rendering is paused, or the GIF would exceed 64 MB. **Replay** plays the same run back on screen.
 
 You can tune large-run rendering with:
 
@@ -79,6 +72,7 @@ A provider-integrated run can contain:
 ├── events.jsonl
 ├── graph.json
 ├── finalization.json (live runs)
+├── fidelity.json (record runs)
 ├── viewer.html
 ├── semantic.jsonl
 ├── content/sha256/...
@@ -90,7 +84,7 @@ A provider-integrated run can contain:
 ├── events.correlated.jsonl
 ├── graph.correlated.json
 ├── viewer.correlated.html
-└── integrity.json
+└── integrity.json (after `execweave-integrity seal`)
 ```
 
 Raw observations remain separate from derived semantic and correlation outputs.

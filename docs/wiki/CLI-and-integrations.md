@@ -139,6 +139,8 @@ boundary in the application.
 
 Paper context: Li et al., *CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society* ([arXiv:2303.17760](https://arxiv.org/abs/2303.17760), 2023); Wu et al., *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation* ([arXiv:2308.08155](https://arxiv.org/abs/2308.08155), 2023); Hong et al., *MetaGPT: Meta Programming for a Multi-Agent Collaborative Framework* ([OpenReview, ICLR 2024](https://openreview.net/forum?id=VtmBAGCN7o)).
 
+Run this inside the application that ExecWeave launches, for example `execweave record -- python my_app.py`. The launcher provides the semantic sidecar the adapter writes to. Outside a launched run, set `EXECWEAVE_SEMANTIC_SIDECAR` to a writable file path first; otherwise the adapter raises `semantic output is disabled`.
+
 ```python
 from execweave.framework_adapters import AdapterContext, CAMELAdapter
 context = AdapterContext.from_environment("camel", capture_mode="prompt_and_response")
