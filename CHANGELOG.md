@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+## 1.0.4
+
+- Includes everything tagged as v1.0.3 on GitHub. That tag's package metadata still read 1.0.2, so 1.0.3 was never published to PyPI; 1.0.4 is the first package release with these changes.
 - Dashboard tabs: **Execution graph** keeps the original graph toolbar, handoff alerts, search, and structured live logs; its side panel shows the latest activity until an item is selected. **Agent conversations** is a searchable, grouped transcript with collapsible long messages. **Run overview** holds the run assessment, delivery checks, and role guide. **Advanced** holds agent history and handoff evidence.
 - One visual system across the Dashboard: consistent control sizes, type scale, cards, and alerts in dark and light themes. The header wraps instead of overlapping the theme switch, and the graph is fitted to its final size on first paint.
 - Live pairing: in an interactive terminal, `live` (with or without `--open`) and `top --open` start the provider only after the browser pairing code is submitted, so the code cannot be hidden by the provider's terminal UI. A rejected code returns to the pairing form.
 - A materialized `conversations.json` stays authoritative for the live Dashboard's conversation requests.
 - README is a quick start in all eight languages; detailed guides live in the wiki, which is published from `docs/wiki` by the Wiki workflow.
+- Wiki corrections: the Dashboard guide now describes **Download GIF** as the node-by-node topology replay it exports, the run-file listing includes `fidelity.json` and notes that `integrity.json` appears after sealing, and the framework adapter example explains the semantic sidecar it needs when run outside a launched session.
 
 ## 1.0.2
 
